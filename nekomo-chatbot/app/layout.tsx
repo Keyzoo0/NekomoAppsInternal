@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Nekomo Chatbot",
-  description: "Simple chatbot powered by Google Gemini AI",
+  description: "Chatbot sederhana yang didukung oleh Google Gemini AI",
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
@@ -44,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="id" className="h-full">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased h-full mobile-scroll-lock`}
       >

@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
-        { error: 'Gemini API key not configured' },
+        { error: 'Kunci API Gemini tidak dikonfigurasi' },
         { status: 500 }
       )
     }
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json(
-        { error: 'Messages array is required' },
+        { error: 'Array pesan diperlukan' },
         { status: 400 }
       )
     }
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     const lastMessage = messages[messages.length - 1]
     if (!lastMessage || !lastMessage.content || typeof lastMessage.content !== 'string') {
       return NextResponse.json(
-        { error: 'Last message is required' },
+        { error: 'Pesan terakhir diperlukan' },
         { status: 400 }
       )
     }
@@ -59,11 +59,11 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    const promptWithInstruction = `You are Nekomo, a friendly and helpful AI chatbot assistant. Please respond to the user's message in a conversational and helpful manner. Keep your responses concise but informative.
+    const promptWithInstruction = `Kamu adalah Nekomo, asisten chatbot AI yang ramah dan membantu. Selalu jawab dalam bahasa Indonesia. Responlah pesan pengguna dengan cara yang percakapan dan membantu. Jaga responsmu tetap ringkas tapi informatif.
 
-User message: ${lastMessage.content}
+Pesan pengguna: ${lastMessage.content}
 
-Response:`
+Respon:`
 
     const messageToSend = history.length > 0 ? lastMessage.content : promptWithInstruction
     const result = await chat.sendMessage(messageToSend)
@@ -76,7 +76,7 @@ Response:`
     console.error('Error in chat API:', error)
     
     return NextResponse.json(
-      { error: 'Internal server error. Please try again later.' },
+      { error: 'Kesalahan server internal. Silakan coba lagi nanti.' },
       { status: 500 }
     )
   }

@@ -14,7 +14,7 @@ interface ChatInputProps {
 export function ChatInput({ 
   onSendMessage, 
   isLoading, 
-  placeholder = "Type your message..." 
+  placeholder = "Ketik pesan Anda..." 
 }: ChatInputProps) {
   const [message, setMessage] = useState("")
   const [isMobile, setIsMobile] = useState(false)

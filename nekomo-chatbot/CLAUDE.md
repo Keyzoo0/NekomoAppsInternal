@@ -1,7 +1,7 @@
 # Nekomo Chatbot - Claude Documentation
 
 ## Project Overview
-Simple chatbot web application with bubble chat interface powered by Google Gemini AI. Built with Next.js 15, Tailwind CSS, and shadcn/ui components.
+Simple chatbot web application with bubble chat interface powered by Google Gemini AI. Built with Next.js 15, Tailwind CSS, and shadcn/ui components. **Fully localized in Indonesian language** for all user-facing text and AI responses.
 
 ## Tech Stack
 - **Framework**: Next.js 15 with App Router and Turbopack
@@ -64,12 +64,13 @@ nekomo-chatbot/
 
 ## Key Features
 - **Modern Bubble Chat UI**: User messages (right/primary), AI messages (left/muted)
+- **Indonesian Localization**: Complete Indonesian language interface and AI responses
 - **Conversation Context**: AI remembers entire chat history for contextual responses
 - **Real-time Chat**: Instant messaging with Gemini AI integration
 - **Mobile-First Responsive**: Optimized for mobile and desktop with safe area handling
 - **Typing Indicators**: Animated dots during AI response generation
 - **Auto-scroll**: Smooth scrolling to latest messages
-- **Error Handling**: Comprehensive error handling for API failures
+- **Error Handling**: Comprehensive error handling for API failures (in Indonesian)
 - **Keyboard Shortcuts**: Enter to send, Shift+Enter for new line
 - **Auto-resizing Input**: Textarea grows with content up to max height
 - **Mobile Optimizations**: Touch improvements, viewport handling, iOS keyboard fixes
@@ -211,3 +212,19 @@ GEMINI_MODEL=gemini-1.5-flash
 - Messages converted from `{id, content, isUser, timestamp}` to `{role: "user"|"model", parts: [{text}]}`
 - Initial greeting message filtered out to prevent role conflicts
 - Uses `model.startChat({history})` for context-aware responses
+- **Indonesian Language Integration**: AI system prompt instructs consistent Indonesian responses
+
+## Indonesian Localization Details
+**Language Coverage**: Complete Indonesian localization implemented across all components:
+
+### User Interface Text
+- **Welcome Message**: "Halo! Saya Nekomo, asisten AI Anda. Ada yang bisa saya bantu hari ini?"
+- **Error Messages**: "Maaf, terjadi kesalahan. Silakan coba lagi."
+- **Input Placeholders**: "Tanyakan apa saja...", "Ketik pesan Anda..."
+- **Header Subtitle**: "Didukung oleh Google Gemini AI"
+- **API Error Messages**: All API errors translated to Indonesian
+
+### AI Behavior
+- **System Prompt**: Configured in Indonesian with explicit instruction to always respond in Indonesian
+- **Consistent Language**: AI maintains Indonesian throughout conversation
+- **Cultural Context**: Appropriate Indonesian conversational style and politeness level
