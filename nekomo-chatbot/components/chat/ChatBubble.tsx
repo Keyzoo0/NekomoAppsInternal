@@ -1,12 +1,15 @@
+"use client"
+
 import { cn } from "@/lib/utils"
 
 interface ChatBubbleProps {
   message: string
   isUser: boolean
   timestamp?: string
+  showTimestamp?: boolean
 }
 
-export function ChatBubble({ message, isUser, timestamp }: ChatBubbleProps) {
+export function ChatBubble({ message, isUser, timestamp, showTimestamp = true }: ChatBubbleProps) {
   return (
     <div className={cn(
       "flex w-full mb-3 sm:mb-4 px-1",
@@ -20,7 +23,7 @@ export function ChatBubble({ message, isUser, timestamp }: ChatBubbleProps) {
           : "bg-muted text-foreground rounded-bl-sm shadow-sm"
       )}>
         <p className="text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words">{message}</p>
-        {timestamp && (
+        {timestamp && showTimestamp && (
           <span className="text-xs opacity-60 mt-1.5 block select-none">
             {timestamp}
           </span>

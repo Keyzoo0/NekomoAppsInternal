@@ -22,11 +22,16 @@ export function ChatContainer() {
     }
   ])
   const [isLoading, setIsLoading] = useState(false)
+  const [isClient, setIsClient] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
+
+  useEffect(() => {
+    setIsClient(true)
+  }, [])
 
   useEffect(() => {
     scrollToBottom()
@@ -101,6 +106,7 @@ export function ChatContainer() {
             message={message.content}
             isUser={message.isUser}
             timestamp={message.timestamp}
+            showTimestamp={isClient}
           />
         ))}
         

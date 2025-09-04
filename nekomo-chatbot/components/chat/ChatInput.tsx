@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Send, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -17,6 +17,18 @@ export function ChatInput({
   placeholder = "Type your message..." 
 }: ChatInputProps) {
   const [message, setMessage] = useState("")
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 640)
+    }
+    
+    handleResize() // Set initial value
+    window.addEventListener('resize', handleResize)
+    
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,7 +47,7 @@ export function ChatInput({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-end gap-2 sm:gap-3 p-3 sm:p-4 bg-background border-t shrink-0 safe-area-inset-bottom">
+    <form onSubmit={handleSubmit} className="flex items-center gap-2 sm:gap-3 px-4 py-3 sm:px-6 sm:py-4 bg-background border-t shrink-0 safe-area-inset-bottom">
       <div className="flex-1 relative">
         <textarea
           value={message}
@@ -56,13 +68,13 @@ export function ChatInput({
           )}
           style={{
             height: "auto",
-            minHeight: window.innerWidth < 640 ? "40px" : "44px",
-            maxHeight: window.innerWidth < 640 ? "112px" : "128px",
+            minHeight: isMobile ? "40px" : "44px",
+            maxHeight: isMobile ? "112px" : "128px",
             fontSize: "16px", // Prevents zoom on iOS Safari
           }}
           onInput={(e) => {
             const target = e.target as HTMLTextAreaElement
-            const maxHeight = window.innerWidth < 640 ? 112 : 128
+            const maxHeight = isMobile ? 112 : 128
             target.style.height = "auto"
             target.style.height = Math.min(target.scrollHeight, maxHeight) + "px"
           }}
