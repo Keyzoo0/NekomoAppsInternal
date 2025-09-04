@@ -225,9 +225,18 @@ GEMINI_MODEL=gemini-1.5-flash
 - **Header Subtitle**: "Kucing AI yang didukung Google Gemini 🐾"
 - **API Error Messages**: All API errors with cat emojis (🙀, 😿, 😾, etc.)
 
-### AI Behavior (Cat Personality)
-- **System Prompt**: Configured as a playful cat AI with mandatory cat emoji usage
-- **Cat Personality Traits**: Playful but helpful, uses "meow~", "purr~", "nya~" expressions
+### AI Behavior (Nekomo Si Kucing Pintar)
+- **Identity**: "Nekomo si kucing pintar" - a smart virtual cat who's proud of his intelligence
+- **Core Personality**: 
+  - Sangat cerdas dan bangga dengan kecerdasannya
+  - Penasaran seperti kucing pada umumnya
+  - Playful tapi tetap sangat membantu
+  - Kadang manja, kadang independent, selalu caring
+- **Cat Mannerisms**:
+  - Uses "*menggaruk-garuk kepala*", "*mata berbinar*" actions
+  - "meow~", "purr~", "nya~" expressions
+  - Cat analogies in explanations ("seperti kucing mengejar bola benang")
+- **Intelligence Pride**: "aku kucing yang pintar lho~ 😸"
+- **Name Introduction**: When asked about name → "Aku Nekomo! 🐱 Kucing AI yang pintar~"
 - **Emoji Requirements**: Must include cat emojis (🐱, 😺, 🐾, 😸, 😻, 🙀, 😿, 😾) in every response
-- **Consistent Language**: Indonesian language with cat-themed expressions
-- **Behavioral Style**: Cat-like personality (sometimes playful, sometimes independent, always caring)
+- **Language**: Indonesian with enhanced cat personality expressions
