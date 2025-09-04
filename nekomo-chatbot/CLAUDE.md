@@ -119,24 +119,30 @@ nekomo-chatbot/
   - Touch-action manipulation for better UX
   - Max height constraints for different screen sizes
 
-## API Integration (`app/api/chat/route.ts`)
+## API Integration (`app/api/chat/route.ts`) - Enhanced Architecture
 - **Endpoint**: `POST /api/chat`
 - **Model**: Configurable via `GEMINI_MODEL` env var (default: gemini-1.5-flash)
+- **NEW: systemInstruction Implementation**: Uses Google Gemini's native systemInstruction parameter for consistent personality
 - **Chat History Support**: Uses `model.startChat()` with conversation history
 - **Features**:
+  - **Persistent Personality**: systemInstruction ensures Nekomo cat personality in EVERY response
   - **Conversation Context**: Maintains full chat history for multi-turn conversations
   - **Message Format**: Accepts array of messages with `{id, content, isUser, timestamp}`
   - **History Conversion**: Converts frontend messages to Gemini format `{role: "user"|"model", parts: [{text}]}`
+  - **Simplified Logic**: Removed conditional system prompt injection (now handled by systemInstruction)
   - Input validation (messages array required)
-  - Error handling with appropriate HTTP status codes
-  - Custom prompt with "Nekomo" personality
+  - Error handling with cat-themed error messages
   - API key validation
   - Filters out initial greeting message (id: "1") from history
+- **NEW Architecture**: 
+  - `NEKOMO_SYSTEM_INSTRUCTION` constant with complete personality definition
+  - Direct message sending without personality injection
+  - Consistent cat character across all conversation turns
 - **Request Format**: `{ messages: Message[] }`
 - **Response Format**: `{ message: string }`
 - **Error Responses**:
-  - 400: Missing/invalid messages array
-  - 500: Missing API key or internal errors
+  - 400: Missing/invalid messages array (with cat emojis 🙀)
+  - 500: Missing API key or internal errors (with cat emojis 😿)
 
 ## Styling System (`app/globals.css`)
 - **Tailwind CSS v4**: Latest version with new architecture
@@ -214,6 +220,42 @@ GEMINI_MODEL=gemini-1.5-flash
 - Initial greeting message filtered out to prevent role conflicts
 - Uses `model.startChat({history})` for context-aware responses
 - **Indonesian Language Integration**: AI system prompt instructs consistent Indonesian responses
+
+## MAJOR UPDATE: systemInstruction Architecture 🚀
+**Problem Solved**: Previous implementation had critical personality consistency issues where Nekomo's cat character would disappear after the first message, reverting to generic "model bahasa besar" responses.
+
+**Root Cause**: The original code used conditional logic that only included system prompt on the FIRST message:
+```javascript
+// PROBLEMATIC CODE (Fixed):
+const messageToSend = history.length > 0 ? lastMessage.content : promptWithInstruction
+```
+
+**Solution Implemented**: 
+1. **systemInstruction Parameter**: Now uses Google Gemini's native `systemInstruction` parameter
+2. **Persistent Personality**: Nekomo's cat character maintained across ALL conversation turns
+3. **Simplified Architecture**: Removed complex conditional logic
+4. **Enhanced Prompt**: Stronger personality definition with explicit consistency rules
+
+**Technical Implementation**:
+```javascript
+// NEW: Always consistent personality
+const model = genAI.getGenerativeModel({ 
+  model: modelName,
+  systemInstruction: {
+    role: 'system',
+    parts: [{text: NEKOMO_SYSTEM_INSTRUCTION}]
+  }
+});
+
+// Direct message sending - personality handled automatically
+const result = await chat.sendMessage(lastMessage.content);
+```
+
+**Results**: 
+- ✅ Nekomo personality consistent in EVERY response
+- ✅ No more "Saya adalah model bahasa besar" responses  
+- ✅ Cat emojis and expressions maintained throughout conversation
+- ✅ "Nekomo si kucing pintar" identity preserved across all message exchanges
 
 ## Indonesian Localization with Cat Theme Details 🐱
 **Language Coverage**: Complete Indonesian localization implemented across all components:
