@@ -1,7 +1,7 @@
 # Nekomo Chatbot - Claude Documentation
 
 ## Project Overview
-Simple chatbot web application with bubble chat interface powered by Google Gemini AI. Built with Next.js 15, Tailwind CSS, and shadcn/ui components. **Fully localized in Indonesian language** for all user-facing text and AI responses.
+Simple chatbot web application with bubble chat interface powered by Google Gemini AI. Built with Next.js 15, Tailwind CSS, and shadcn/ui components. **Fully localized in Indonesian language** with a **playful cat-themed personality** 🐱 for all user-facing text and AI responses.
 
 ## Tech Stack
 - **Framework**: Next.js 15 with App Router and Turbopack
@@ -65,6 +65,7 @@ nekomo-chatbot/
 ## Key Features
 - **Modern Bubble Chat UI**: User messages (right/primary), AI messages (left/muted)
 - **Indonesian Localization**: Complete Indonesian language interface and AI responses
+- **Cat-Themed Personality**: Playful cat personality with mandatory cat emojis in every AI response 🐱
 - **Conversation Context**: AI remembers entire chat history for contextual responses
 - **Real-time Chat**: Instant messaging with Gemini AI integration
 - **Mobile-First Responsive**: Optimized for mobile and desktop with safe area handling
@@ -214,17 +215,19 @@ GEMINI_MODEL=gemini-1.5-flash
 - Uses `model.startChat({history})` for context-aware responses
 - **Indonesian Language Integration**: AI system prompt instructs consistent Indonesian responses
 
-## Indonesian Localization Details
+## Indonesian Localization with Cat Theme Details 🐱
 **Language Coverage**: Complete Indonesian localization implemented across all components:
 
-### User Interface Text
-- **Welcome Message**: "Halo! Saya Nekomo, asisten AI Anda. Ada yang bisa saya bantu hari ini?"
-- **Error Messages**: "Maaf, terjadi kesalahan. Silakan coba lagi."
-- **Input Placeholders**: "Tanyakan apa saja...", "Ketik pesan Anda..."
-- **Header Subtitle**: "Didukung oleh Google Gemini AI"
-- **API Error Messages**: All API errors translated to Indonesian
+### User Interface Text (Cat-Themed)
+- **Welcome Message**: "Halo! 🐱 Saya Nekomo, asisten AI kucing Anda! Ada yang bisa saya bantu hari ini? Meow~ 😺"
+- **Error Messages**: "Maaf, ada yang error nih~ 🙀 Silakan coba lagi ya!"
+- **Input Placeholders**: "Tanyakan apa saja pada kucing pintar ini~ 🐱", "Ketik pesan untuk kucing AI~ 🐾"
+- **Header Subtitle**: "Kucing AI yang didukung Google Gemini 🐾"
+- **API Error Messages**: All API errors with cat emojis (🙀, 😿, 😾, etc.)
 
-### AI Behavior
-- **System Prompt**: Configured in Indonesian with explicit instruction to always respond in Indonesian
-- **Consistent Language**: AI maintains Indonesian throughout conversation
-- **Cultural Context**: Appropriate Indonesian conversational style and politeness level
+### AI Behavior (Cat Personality)
+- **System Prompt**: Configured as a playful cat AI with mandatory cat emoji usage
+- **Cat Personality Traits**: Playful but helpful, uses "meow~", "purr~", "nya~" expressions
+- **Emoji Requirements**: Must include cat emojis (🐱, 😺, 🐾, 😸, 😻, 🙀, 😿, 😾) in every response
+- **Consistent Language**: Indonesian language with cat-themed expressions
+- **Behavioral Style**: Cat-like personality (sometimes playful, sometimes independent, always caring)

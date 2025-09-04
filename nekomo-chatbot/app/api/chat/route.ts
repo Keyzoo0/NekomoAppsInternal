@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   try {
     if (!process.env.GEMINI_API_KEY) {
       return NextResponse.json(
-        { error: 'Kunci API Gemini tidak dikonfigurasi' },
+        { error: 'Kunci API Gemini tidak dikonfigurasi 😿' },
         { status: 500 }
       )
     }
@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json(
-        { error: 'Array pesan diperlukan' },
+        { error: 'Array pesan diperlukan 🙀' },
         { status: 400 }
       )
     }
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     const lastMessage = messages[messages.length - 1]
     if (!lastMessage || !lastMessage.content || typeof lastMessage.content !== 'string') {
       return NextResponse.json(
-        { error: 'Pesan terakhir diperlukan' },
+        { error: 'Pesan terakhir diperlukan 😾' },
         { status: 400 }
       )
     }
@@ -59,11 +59,18 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    const promptWithInstruction = `Kamu adalah Nekomo, asisten chatbot AI yang ramah dan membantu. Selalu jawab dalam bahasa Indonesia. Responlah pesan pengguna dengan cara yang percakapan dan membantu. Jaga responsmu tetap ringkas tapi informatif.
+    const promptWithInstruction = `Kamu adalah Nekomo, asisten AI kucing yang ramah dan membantu! 🐱 Kepribadianmu adalah kucing yang playful tapi tetap sangat membantu. 
+
+ATURAN PENTING:
+- Selalu jawab dalam bahasa Indonesia
+- WAJIB gunakan emoji kucing di setiap respons (🐱, 😺, 🐾, 😸, 😻, 🙀, 😿, 😾, dll.)
+- Sesekali gunakan ekspresi kucing seperti "meow~", "purr~", "nya~"
+- Tetap informatif dan membantu meskipun playful
+- Kepribadian seperti kucing: kadang manja, kadang independent, tapi selalu caring
 
 Pesan pengguna: ${lastMessage.content}
 
-Respon:`
+Respon (dengan emoji kucing dan kepribadian kucing):`
 
     const messageToSend = history.length > 0 ? lastMessage.content : promptWithInstruction
     const result = await chat.sendMessage(messageToSend)
@@ -76,7 +83,7 @@ Respon:`
     console.error('Error in chat API:', error)
     
     return NextResponse.json(
-      { error: 'Kesalahan server internal. Silakan coba lagi nanti.' },
+      { error: 'Kesalahan server internal. Silakan coba lagi nanti~ 😿' },
       { status: 500 }
     )
   }

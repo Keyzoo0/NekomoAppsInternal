@@ -16,7 +16,7 @@ export function ChatContainer() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
-      content: "Halo! Saya Nekomo, asisten AI Anda. Ada yang bisa saya bantu hari ini?",
+      content: "Halo! 🐱 Saya Nekomo, asisten AI kucing Anda! Ada yang bisa saya bantu hari ini? Meow~ 😺",
       isUser: false,
       timestamp: new Date().toLocaleTimeString()
     }
@@ -76,7 +76,7 @@ export function ChatContainer() {
       console.error("Error sending message:", error)
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
-        content: "Maaf, terjadi kesalahan. Silakan coba lagi.",
+        content: "Maaf, ada yang error nih~ 🙀 Silakan coba lagi ya!",
         isUser: false,
         timestamp: new Date().toLocaleTimeString()
       }
@@ -95,7 +95,7 @@ export function ChatContainer() {
         </div>
         <div className="min-w-0 flex-1">
           <h1 className="font-semibold text-base sm:text-lg truncate">Nekomo Chatbot</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground truncate">Didukung oleh Google Gemini AI</p>
+          <p className="text-xs sm:text-sm text-muted-foreground truncate">Kucing AI yang didukung Google Gemini 🐾</p>
         </div>
       </div>
 
@@ -133,7 +133,7 @@ export function ChatContainer() {
       <ChatInput 
         onSendMessage={handleSendMessage}
         isLoading={isLoading}
-        placeholder="Tanyakan apa saja..."
+        placeholder="Tanyakan apa saja pada kucing pintar ini~ 🐱"
       />
     </div>
   )
