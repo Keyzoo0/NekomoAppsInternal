@@ -81,20 +81,20 @@ export function ChatContainer() {
   }
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen bg-background max-w-full overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-3 p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10">
-          <Bot className="w-5 h-5 text-primary" />
+      <div className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shrink-0">
+        <div className="flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-primary/10 shrink-0">
+          <Bot className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
         </div>
-        <div>
-          <h1 className="font-semibold text-lg">Nekomo Chatbot</h1>
-          <p className="text-sm text-muted-foreground">Powered by Google Gemini AI</p>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-semibold text-base sm:text-lg truncate">Nekomo Chatbot</h1>
+          <p className="text-xs sm:text-sm text-muted-foreground truncate">Powered by Google Gemini AI</p>
         </div>
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto px-3 py-4 sm:p-4 space-y-3 sm:space-y-4 overscroll-y-contain">
         {messages.map((message) => (
           <ChatBubble
             key={message.id}
@@ -106,13 +106,13 @@ export function ChatContainer() {
         
         {/* Typing indicator */}
         {isLoading && (
-          <div className="flex justify-start">
-            <div className="bg-muted rounded-lg px-4 py-2 rounded-bl-sm">
+          <div className="flex justify-start px-1">
+            <div className="bg-muted rounded-lg px-3 py-2 sm:px-4 sm:py-2 rounded-bl-sm">
               <div className="flex items-center gap-1">
                 <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-muted-foreground/60 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                  <div className="w-2 h-2 bg-muted-foreground/60 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                  <div className="w-2 h-2 bg-muted-foreground/60 rounded-full animate-bounce" />
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-muted-foreground/60 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-muted-foreground/60 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                  <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-muted-foreground/60 rounded-full animate-bounce" />
                 </div>
               </div>
             </div>

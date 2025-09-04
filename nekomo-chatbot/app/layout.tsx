@@ -15,7 +15,28 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Nekomo Chatbot",
   description: "Simple chatbot powered by Google Gemini AI",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Nekomo Chatbot',
+  },
+  formatDetection: {
+    telephone: false,
+  },
 };
+
+export function generateViewport() {
+  return {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    themeColor: [
+      { media: '(prefers-color-scheme: light)', color: 'white' },
+      { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' }
+    ],
+  }
+}
 
 export default function RootLayout({
   children,
@@ -23,9 +44,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="h-full">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased h-full mobile-scroll-lock`}
       >
         {children}
       </body>

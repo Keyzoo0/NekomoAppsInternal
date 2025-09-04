@@ -35,7 +35,7 @@ export function ChatInput({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-end gap-2 p-4 bg-background border-t">
+    <form onSubmit={handleSubmit} className="flex items-end gap-2 sm:gap-3 p-3 sm:p-4 bg-background border-t shrink-0 safe-area-inset-bottom">
       <div className="flex-1 relative">
         <textarea
           value={message}
@@ -45,21 +45,26 @@ export function ChatInput({
           disabled={isLoading}
           rows={1}
           className={cn(
-            "w-full resize-none rounded-lg border border-input bg-background px-4 py-3 pr-12",
-            "text-sm placeholder:text-muted-foreground",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "w-full resize-none rounded-lg border border-input bg-background",
+            "px-3 py-2.5 sm:px-4 sm:py-3",
+            "text-sm sm:text-base placeholder:text-muted-foreground",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0",
             "disabled:cursor-not-allowed disabled:opacity-50",
-            "min-h-[44px] max-h-32"
+            "min-h-[40px] sm:min-h-[44px] max-h-28 sm:max-h-32",
+            "touch-manipulation selection:bg-primary/20",
+            "text-base" // Prevents zoom on iOS
           )}
           style={{
             height: "auto",
-            minHeight: "44px",
-            maxHeight: "128px",
+            minHeight: window.innerWidth < 640 ? "40px" : "44px",
+            maxHeight: window.innerWidth < 640 ? "112px" : "128px",
+            fontSize: "16px", // Prevents zoom on iOS Safari
           }}
           onInput={(e) => {
             const target = e.target as HTMLTextAreaElement
+            const maxHeight = window.innerWidth < 640 ? 112 : 128
             target.style.height = "auto"
-            target.style.height = Math.min(target.scrollHeight, 128) + "px"
+            target.style.height = Math.min(target.scrollHeight, maxHeight) + "px"
           }}
         />
       </div>
@@ -68,12 +73,12 @@ export function ChatInput({
         type="submit"
         size="icon"
         disabled={!message.trim() || isLoading}
-        className="h-11 w-11 shrink-0"
+        className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 touch-manipulation"
       >
         {isLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
         ) : (
-          <Send className="h-4 w-4" />
+          <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         )}
       </Button>
     </form>
