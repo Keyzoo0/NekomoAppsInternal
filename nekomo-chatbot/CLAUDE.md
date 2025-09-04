@@ -5,74 +5,164 @@ Simple chatbot web application with bubble chat interface powered by Google Gemi
 
 ## Tech Stack
 - **Framework**: Next.js 15 with App Router and Turbopack
-- **Styling**: Tailwind CSS + shadcn/ui components
+- **Styling**: Tailwind CSS v4 + shadcn/ui components (New York style)
 - **Package Manager**: pnpm
-- **AI Integration**: Google Gemini AI (@google/generative-ai)
-- **TypeScript**: Full TypeScript support
+- **AI Integration**: Google Gemini AI (@google/generative-ai v0.24.1)
+- **TypeScript**: Full TypeScript support with strict mode
 - **Icons**: Lucide React
+- **Fonts**: Geist Sans & Geist Mono (Google Fonts)
+
+## Dependencies
+### Core Dependencies
+- **next**: 15.5.2 (with Turbopack support)
+- **react**: 19.1.0 / **react-dom**: 19.1.0
+- **@google/generative-ai**: ^0.24.1
+- **tailwind-merge**: ^3.3.1 (cn utility function)
+- **clsx**: ^2.1.1 (conditional classes)
+- **lucide-react**: ^0.542.0 (icons)
+- **@radix-ui/react-slot**: ^1.2.3 (component composition)
+- **class-variance-authority**: ^0.7.1 (component variants)
+
+### Development Dependencies
+- **typescript**: ^5 with strict configuration
+- **tailwindcss**: ^4 with @tailwindcss/postcss
+- **eslint**: ^9 with Next.js config
+- **tw-animate-css**: ^1.3.8 (additional animations)
 
 ## Project Structure
 ```
 nekomo-chatbot/
-├── app/
+├── app/                       # Next.js App Router
 │   ├── api/chat/route.ts      # Gemini AI API endpoint
-│   ├── layout.tsx             # Root layout with metadata
-│   ├── page.tsx               # Main chat page
-│   └── globals.css            # Global styles
+│   ├── layout.tsx             # Root layout with metadata & fonts
+│   ├── page.tsx               # Main chat page (renders ChatContainer)
+│   ├── globals.css            # Global styles with Tailwind v4
+│   └── favicon.ico            # Favicon
 ├── components/
-│   ├── chat/
-│   │   ├── ChatBubble.tsx     # Message bubble component
-│   │   ├── ChatContainer.tsx  # Main chat interface
-│   │   └── ChatInput.tsx      # Message input with send button
+│   ├── chat/                  # Chat-specific components
+│   │   ├── ChatBubble.tsx     # Message bubble with tail & timestamp
+│   │   ├── ChatContainer.tsx  # Main chat interface & state management
+│   │   └── ChatInput.tsx      # Auto-resizing input with mobile optimizations
 │   └── ui/
-│       └── button.tsx         # shadcn Button component
+│       └── button.tsx         # shadcn Button component with variants
 ├── lib/
-│   └── utils.ts               # Utility functions (cn helper)
-├── .env.local                 # Environment variables
-└── package.json               # Dependencies and scripts
+│   └── utils.ts               # Utility functions (cn helper for classes)
+├── public/                    # Static assets
+│   ├── *.svg                  # Various SVG icons
+├── ss/                        # Screenshots
+│   └── screencapture-*.png    # App screenshots
+├── components.json            # shadcn/ui configuration
+├── tsconfig.json              # TypeScript configuration
+├── next.config.ts             # Next.js configuration (minimal)
+├── postcss.config.mjs         # PostCSS configuration
+├── eslint.config.mjs          # ESLint configuration
+├── .env.local                 # Environment variables (not in repo)
+├── package.json               # Dependencies and scripts
+├── pnpm-lock.yaml             # Package lock file
+└── README.md                  # Project documentation
 ```
 
 ## Key Features
-- **Bubble Chat UI**: User messages (right/blue), AI messages (left/gray)
-- **Real-time Chat**: Instant messaging with Gemini AI
-- **Responsive Design**: Mobile and desktop optimized
-- **Typing Indicators**: Loading animation while AI responds
-- **Auto-scroll**: Automatically scrolls to latest messages
-- **Error Handling**: Graceful error handling for API failures
+- **Modern Bubble Chat UI**: User messages (right/primary), AI messages (left/muted)
+- **Real-time Chat**: Instant messaging with Gemini AI integration
+- **Mobile-First Responsive**: Optimized for mobile and desktop with safe area handling
+- **Typing Indicators**: Animated dots during AI response generation
+- **Auto-scroll**: Smooth scrolling to latest messages
+- **Error Handling**: Comprehensive error handling for API failures
 - **Keyboard Shortcuts**: Enter to send, Shift+Enter for new line
+- **Auto-resizing Input**: Textarea grows with content up to max height
+- **Mobile Optimizations**: Touch improvements, viewport handling, iOS keyboard fixes
 
 ## Components Architecture
 
-### ChatContainer.tsx
-- Main container managing chat state
-- Message history with auto-scroll
-- API integration with error handling
-- Typing indicator for AI responses
+### ChatContainer.tsx (`components/chat/ChatContainer.tsx`)
+- **Purpose**: Main container managing chat state and UI
+- **State Management**: Messages array, loading state, client-side rendering
+- **Features**:
+  - Message history with auto-scroll functionality
+  - API integration with `/api/chat` endpoint
+  - Typing indicator with animated dots
+  - Error handling with user-friendly messages
+  - Initial welcome message from "Nekomo"
+- **Key Functions**:
+  - `handleSendMessage()`: Sends user message and gets AI response
+  - `scrollToBottom()`: Smooth scroll to latest message
+- **Mobile Features**: Header with bot icon, responsive spacing
 
-### ChatBubble.tsx
-- Reusable message bubble with tail design
-- Support for user/AI message styling
-- Timestamp display
-- Responsive text wrapping
+### ChatBubble.tsx (`components/chat/ChatBubble.tsx`)
+- **Purpose**: Reusable message bubble component
+- **Features**:
+  - Message bubble with speech bubble tail design
+  - User vs AI styling (primary vs muted colors)
+  - Timestamp display with client-side rendering check
+  - Responsive text wrapping and hyphenation
+  - Break-word handling for long messages
+- **Styling**: Uses CSS triangles for speech bubble tails
+- **Responsive**: Different sizing for mobile and desktop
 
-### ChatInput.tsx
-- Auto-resizing textarea
-- Send button with loading state
-- Keyboard shortcut support
-- Form validation
+### ChatInput.tsx (`components/chat/ChatInput.tsx`)
+- **Purpose**: Message input with advanced mobile support
+- **Features**:
+  - Auto-resizing textarea that grows with content
+  - Mobile detection and responsive behavior
+  - Send button with loading/disabled states
+  - Keyboard shortcuts (Enter to send, Shift+Enter for new line)
+  - iOS Safari optimizations (prevents zoom on focus)
+  - Touch manipulation improvements
+- **Mobile Optimizations**:
+  - Safe area padding for notched devices
+  - 16px font size to prevent iOS zoom
+  - Touch-action manipulation for better UX
+  - Max height constraints for different screen sizes
 
-## API Integration
-- **Endpoint**: `/api/chat` (POST)
-- **Model**: gemini-1.5-flash
-- **Error Handling**: Comprehensive error responses
-- **Security**: API key validation
+## API Integration (`app/api/chat/route.ts`)
+- **Endpoint**: `POST /api/chat`
+- **Model**: Configurable via `GEMINI_MODEL` env var (default: gemini-1.5-flash)
+- **Features**:
+  - Input validation (message required, string type)
+  - Error handling with appropriate HTTP status codes
+  - Custom prompt with "Nekomo" personality
+  - API key validation
+- **Error Responses**:
+  - 400: Missing/invalid message
+  - 500: Missing API key or internal errors
+
+## Styling System (`app/globals.css`)
+- **Tailwind CSS v4**: Latest version with new architecture
+- **Color System**: CSS custom properties with light/dark theme support
+- **Design Tokens**: Comprehensive design system with semantic naming
+- **Mobile Optimizations**:
+  - Safe area inset handling for notched devices
+  - Touch manipulation improvements
+  - Overscroll behavior control
+  - iOS keyboard/zoom prevention
+- **Animations**: Custom bounce animation for typing indicators
+
+## Configuration Files
+
+### components.json (shadcn/ui)
+- **Style**: "new-york" variant
+- **Features**: RSC support, TSX, CSS variables
+- **Base Color**: "neutral"
+- **Icon Library**: Lucide React
+- **Aliases**: Proper path mapping for components
+
+### tsconfig.json
+- **Target**: ES2017 with modern features
+- **Strict Mode**: Full TypeScript strict checking
+- **Module Resolution**: "bundler" for Next.js compatibility
+- **Path Mapping**: `@/*` for clean imports
+
+### next.config.ts
+- **Configuration**: Minimal setup, relies on Next.js defaults
+- **Turbopack**: Enabled for faster development builds
 
 ## Development Commands
 ```bash
-pnpm dev         # Start development server on port 3012
-pnpm build       # Build for production
+pnpm dev         # Start development server on port 3012 with Turbopack
+pnpm build       # Build for production with Turbopack
 pnpm start       # Start production server on port 3012
-pnpm lint        # Run ESLint
+pnpm lint        # Run ESLint with Next.js configuration
 ```
 
 ## Environment Setup
@@ -90,10 +180,11 @@ GEMINI_MODEL=gemini-1.5-flash
 - **gemini-1.5-flash**: Fast responses, cost-effective, ideal for real-time chat
 - **gemini-1.5-pro**: Higher quality responses, better reasoning, slower & more expensive
 
-## Recent Changes
-- Implemented complete chatbot interface with bubble chat design
-- Added Google Gemini AI integration
-- Created modular component architecture
-- Set custom port 3012 for development and production
-- Added responsive design with shadcn/ui styling
-- Implemented typing indicators and smooth animations
+## Recent Implementation Details
+- **Complete Mobile Optimization**: iOS Safari fixes, safe area handling, touch improvements
+- **Modern Next.js 15**: App Router, React 19, Turbopack integration
+- **Tailwind CSS v4**: Latest version with improved design tokens
+- **Comprehensive Error Handling**: API validation, user-friendly error messages
+- **Responsive Design**: Mobile-first approach with desktop enhancements
+- **Performance Optimizations**: Client-side rendering checks, efficient re-renders
+- **Accessibility**: Proper semantic HTML, focus management, keyboard navigation

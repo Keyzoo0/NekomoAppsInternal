@@ -47,7 +47,7 @@ export function ChatInput({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-center gap-2 sm:gap-3 px-4 py-3 sm:px-6 sm:py-4 bg-background border-t shrink-0 safe-area-inset-bottom">
+    <form onSubmit={handleSubmit} className="flex items-center gap-2 sm:gap-3 px-4 pt-3 pb-7 sm:px-6 sm:pt-4 sm:pb-8 bg-background border-t shrink-0 safe-area-inset-bottom">
       <div className="flex-1 relative">
         <textarea
           value={message}
