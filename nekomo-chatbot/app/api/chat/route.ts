@@ -22,7 +22,8 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' })
+    const modelName = process.env.GEMINI_MODEL || 'gemini-1.5-flash'
+    const model = genAI.getGenerativeModel({ model: modelName })
 
     const prompt = `You are Nekomo, a friendly and helpful AI chatbot assistant. Please respond to the user's message in a conversational and helpful manner. Keep your responses concise but informative.
 

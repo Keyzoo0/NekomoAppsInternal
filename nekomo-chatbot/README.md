@@ -45,9 +45,18 @@ Simple and elegant chatbot web application with bubble chat interface, powered b
    Create a `.env.local` file in the root directory:
    ```env
    GEMINI_API_KEY=your_gemini_api_key_here
+   
+   # Gemini Model Selection
+   # Options: gemini-1.5-flash, gemini-1.5-pro
+   # flash = faster, cheaper | pro = higher quality, more expensive
+   GEMINI_MODEL=gemini-1.5-flash
    ```
    
    Get your API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
+   
+   **Model Options:**
+   - `gemini-1.5-flash`: Fast responses, cost-effective ⚡
+   - `gemini-1.5-pro`: Higher quality, better reasoning 🧠
 
 4. **Run the development server**
    ```bash

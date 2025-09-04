@@ -79,7 +79,16 @@ pnpm lint        # Run ESLint
 Create `.env.local` file:
 ```
 GEMINI_API_KEY=your_gemini_api_key_here
+
+# Gemini Model Selection
+# Options: gemini-1.5-flash, gemini-1.5-pro
+# flash = faster, cheaper | pro = higher quality, more expensive
+GEMINI_MODEL=gemini-1.5-flash
 ```
+
+### Model Options:
+- **gemini-1.5-flash**: Fast responses, cost-effective, ideal for real-time chat
+- **gemini-1.5-pro**: Higher quality responses, better reasoning, slower & more expensive
 
 ## Recent Changes
 - Implemented complete chatbot interface with bubble chat design
