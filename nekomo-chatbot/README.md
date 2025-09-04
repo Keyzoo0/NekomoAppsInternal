@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nekomo Chatbot 🤖
 
-## Getting Started
+Simple and elegant chatbot web application with bubble chat interface, powered by Google Gemini AI. Built with modern web technologies for a seamless user experience.
 
-First, run the development server:
+## ✨ Features
+
+- 💬 **Bubble Chat Interface** - Clean and intuitive chat design
+- 🤖 **AI-Powered** - Integrated with Google Gemini AI for intelligent responses  
+- 📱 **Responsive Design** - Works perfectly on desktop and mobile devices
+- ⚡ **Real-time Chat** - Instant messaging with typing indicators
+- 🎨 **Modern UI** - Built with Tailwind CSS and shadcn/ui components
+- ⌨️ **Keyboard Shortcuts** - Enter to send, Shift+Enter for new line
+- 🔄 **Auto-scroll** - Automatically scrolls to the latest messages
+
+## 🛠️ Tech Stack
+
+- **Frontend**: Next.js 15 with App Router
+- **Styling**: Tailwind CSS + shadcn/ui
+- **AI Integration**: Google Gemini AI
+- **Package Manager**: pnpm
+- **TypeScript**: Full TypeScript support
+- **Icons**: Lucide React
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+ 
+- pnpm package manager
+- Google Gemini API key
+
+### Installation
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd nekomo-chatbot
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pnpm install
+   ```
+
+3. **Set up environment variables**
+   Create a `.env.local` file in the root directory:
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+   ```
+   
+   Get your API key from [Google AI Studio](https://makersuite.google.com/app/apikey)
+
+4. **Run the development server**
+   ```bash
+   pnpm dev
+   ```
+
+5. **Open your browser**
+   Navigate to [http://localhost:3012](http://localhost:3012)
+
+## 📝 Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm dev         # Start development server on port 3012
+pnpm build       # Build for production  
+pnpm start       # Start production server on port 3012
+pnpm lint        # Run ESLint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 📁 Project Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+nekomo-chatbot/
+├── app/
+│   ├── api/chat/           # API route for Gemini AI
+│   ├── layout.tsx          # Root layout
+│   ├── page.tsx            # Main chat page
+│   └── globals.css         # Global styles
+├── components/
+│   ├── chat/              # Chat-related components
+│   │   ├── ChatBubble.tsx # Message bubbles
+│   │   ├── ChatContainer.tsx # Main chat interface
+│   │   └── ChatInput.tsx  # Input field
+│   └── ui/                # shadcn/ui components
+├── lib/
+│   └── utils.ts           # Utility functions
+└── .env.local             # Environment variables
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🎨 Customization
 
-## Learn More
+The chatbot is built with a modular component architecture, making it easy to customize:
 
-To learn more about Next.js, take a look at the following resources:
+- **Styling**: Modify Tailwind classes in components
+- **AI Behavior**: Update prompts in `app/api/chat/route.ts`
+- **UI Components**: Extend or modify components in `components/chat/`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🚢 Deployment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Vercel (Recommended)
+1. Push your code to a Git repository
+2. Connect to [Vercel](https://vercel.com)
+3. Add your `GEMINI_API_KEY` environment variable
+4. Deploy!
 
-## Deploy on Vercel
+### Other Platforms
+The app can be deployed to any platform that supports Next.js:
+- Netlify
+- Railway
+- DigitalOcean App Platform
+- AWS Amplify
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🤝 Contributing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
