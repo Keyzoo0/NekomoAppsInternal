@@ -45,7 +45,8 @@ export function ChatContainer() {
       timestamp: new Date().toLocaleTimeString()
     }
 
-    setMessages(prev => [...prev, userMessage])
+    const updatedMessages = [...messages, userMessage]
+    setMessages(updatedMessages)
     setIsLoading(true)
 
     try {
@@ -54,7 +55,7 @@ export function ChatContainer() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ message: content }),
+        body: JSON.stringify({ messages: updatedMessages }),
       })
 
       if (!response.ok) {

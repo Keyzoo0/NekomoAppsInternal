@@ -64,6 +64,7 @@ nekomo-chatbot/
 
 ## Key Features
 - **Modern Bubble Chat UI**: User messages (right/primary), AI messages (left/muted)
+- **Conversation Context**: AI remembers entire chat history for contextual responses
 - **Real-time Chat**: Instant messaging with Gemini AI integration
 - **Mobile-First Responsive**: Optimized for mobile and desktop with safe area handling
 - **Typing Indicators**: Animated dots during AI response generation
@@ -78,14 +79,15 @@ nekomo-chatbot/
 ### ChatContainer.tsx (`components/chat/ChatContainer.tsx`)
 - **Purpose**: Main container managing chat state and UI
 - **State Management**: Messages array, loading state, client-side rendering
+- **Chat History Integration**: Sends entire message history to API for context
 - **Features**:
   - Message history with auto-scroll functionality
-  - API integration with `/api/chat` endpoint
+  - API integration with `/api/chat` endpoint (sends full messages array)
   - Typing indicator with animated dots
   - Error handling with user-friendly messages
   - Initial welcome message from "Nekomo"
 - **Key Functions**:
-  - `handleSendMessage()`: Sends user message and gets AI response
+  - `handleSendMessage()`: Sends entire messages array to maintain context
   - `scrollToBottom()`: Smooth scroll to latest message
 - **Mobile Features**: Header with bot icon, responsive spacing
 
@@ -118,13 +120,20 @@ nekomo-chatbot/
 ## API Integration (`app/api/chat/route.ts`)
 - **Endpoint**: `POST /api/chat`
 - **Model**: Configurable via `GEMINI_MODEL` env var (default: gemini-1.5-flash)
+- **Chat History Support**: Uses `model.startChat()` with conversation history
 - **Features**:
-  - Input validation (message required, string type)
+  - **Conversation Context**: Maintains full chat history for multi-turn conversations
+  - **Message Format**: Accepts array of messages with `{id, content, isUser, timestamp}`
+  - **History Conversion**: Converts frontend messages to Gemini format `{role: "user"|"model", parts: [{text}]}`
+  - Input validation (messages array required)
   - Error handling with appropriate HTTP status codes
   - Custom prompt with "Nekomo" personality
   - API key validation
+  - Filters out initial greeting message (id: "1") from history
+- **Request Format**: `{ messages: Message[] }`
+- **Response Format**: `{ message: string }`
 - **Error Responses**:
-  - 400: Missing/invalid message
+  - 400: Missing/invalid messages array
   - 500: Missing API key or internal errors
 
 ## Styling System (`app/globals.css`)
@@ -181,6 +190,7 @@ GEMINI_MODEL=gemini-1.5-flash
 - **gemini-1.5-pro**: Higher quality responses, better reasoning, slower & more expensive
 
 ## Recent Implementation Details
+- **Chat History Context**: Full conversation memory using Gemini `startChat()` API
 - **Complete Mobile Optimization**: iOS Safari fixes, safe area handling, touch improvements
 - **Modern Next.js 15**: App Router, React 19, Turbopack integration
 - **Tailwind CSS v4**: Latest version with improved design tokens
@@ -188,3 +198,16 @@ GEMINI_MODEL=gemini-1.5-flash
 - **Responsive Design**: Mobile-first approach with desktop enhancements
 - **Performance Optimizations**: Client-side rendering checks, efficient re-renders
 - **Accessibility**: Proper semantic HTML, focus management, keyboard navigation
+
+## Chat Context Implementation
+**Problem Solved**: Previous implementation sent only single messages without context, causing AI to "forget" previous conversation.
+
+**Solution**: 
+1. **Frontend**: `ChatContainer` now sends entire `messages` array to API
+2. **Backend**: API converts message history to Gemini chat format and uses `startChat()`
+3. **Context**: AI now maintains conversation memory across all messages
+
+**Technical Details**:
+- Messages converted from `{id, content, isUser, timestamp}` to `{role: "user"|"model", parts: [{text}]}`
+- Initial greeting message filtered out to prevent role conflicts
+- Uses `model.startChat({history})` for context-aware responses
