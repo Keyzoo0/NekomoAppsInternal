@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack -p 3012",
-    "build": "next build --turbopack",
-    "start": "next start -p 3012",
-    "lint": "eslint"
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "deploy:vercel": "vercel --prod",
+    "deploy:railway": "railway deploy"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

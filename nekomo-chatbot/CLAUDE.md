@@ -282,3 +282,144 @@ const result = await chat.sendMessage(lastMessage.content);
 - **Name Introduction**: When asked about name → "Aku Nekomo! 🐱 Kucing AI yang pintar~"
 - **Emoji Requirements**: Must include cat emojis (🐱, 😺, 🐾, 😸, 😻, 🙀, 😿, 😾) in every response
 - **Language**: Indonesian with enhanced cat personality expressions
+
+# Deployment Guide 🚀
+
+## Free Hosting Deployment Options
+
+Nekomo Chatbot dapat dideploy gratis dan diakses oleh siapapun! Berikut adalah panduan lengkap untuk deployment.
+
+### 🥇 Vercel (RECOMMENDED)
+**Mengapa Vercel:**
+- Dibuat oleh tim Next.js - zero configuration
+- Free tier generous: 100GB bandwidth, 6000 build minutes
+- Native support untuk API routes dan serverless functions
+- Automatic HTTPS dan global CDN
+
+**Steps:**
+1. **Fork/Clone Repository** ke GitHub Anda
+2. **Create Vercel Account** di [vercel.com](https://vercel.com)
+3. **Import Project** dari GitHub
+4. **Add Environment Variables:**
+   - `GEMINI_API_KEY`: Your Google Gemini API key
+   - `GEMINI_MODEL`: `gemini-1.5-flash` (recommended)
+5. **Deploy** - Otomatis build dan deploy!
+
+**Commands:**
+```bash
+# Install Vercel CLI (optional)
+npm i -g vercel
+
+# Deploy from command line
+npm run deploy:vercel
+```
+
+### 🥈 Railway (Alternative)
+**Keunggulan:**
+- Developer experience setara Vercel  
+- Lebih murah untuk scale up
+- Scale to zero when not used
+
+**Steps:**
+1. **Create Railway Account** di [railway.app](https://railway.app)
+2. **Connect GitHub Repository**
+3. **Add Environment Variables** (sama seperti Vercel)
+4. **Deploy** dengan one-click
+
+### 🥉 Netlify (Backup Option)
+- Good untuk static sites dengan serverless functions
+- Setup serupa dengan Vercel
+
+## Environment Variables Setup
+
+### Required Variables:
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-1.5-flash
+```
+
+### Get Gemini API Key:
+1. Go to [Google AI Studio](https://ai.google.dev/gemini-api/docs/api-key)
+2. Create new API key
+3. Copy key to your deployment platform
+
+## Security Best Practices
+
+### ✅ What's Already Secure:
+- API key di server-side only (tidak exposed ke client)
+- systemInstruction menggunakan server-side processing
+- No client-side secrets di codebase
+
+### 🔒 Additional Security (Optional):
+- Add domain restrictions di Google API Console
+- Enable rate limiting di platform hosting
+- Monitor API usage di Google Cloud Console
+
+## Production Checklist
+
+### Before Deployment:
+- [x] ✅ Environment variables configured
+- [x] ✅ API key obtained dari Google
+- [x] ✅ Repository siap di GitHub
+- [x] ✅ Dependencies up-to-date
+
+### After Deployment:
+- [ ] Test basic functionality (send message)
+- [ ] Test personality consistency (multiple messages)
+- [ ] Test error handling
+- [ ] Monitor performance dan usage
+
+## Expected Performance
+
+### Free Tier Limitations:
+- **Vercel**: 100GB bandwidth/month (ribuan users)
+- **Railway**: $5 credit/month (moderate traffic)
+- **Gemini API**: Free tier 15 RPM (enough untuk personal use)
+
+### Production Features:
+- ✅ Global CDN untuk fast loading
+- ✅ Automatic HTTPS
+- ✅ Mobile responsive design
+- ✅ Cat personality consistent
+- ✅ Indonesian language support
+- ✅ Error handling dengan cat emojis
+
+## Monitoring & Maintenance
+
+### What to Monitor:
+- API usage di Google Cloud Console
+- Bandwidth usage di hosting platform  
+- Error rates di deployment logs
+- User feedback (personality consistency)
+
+### Maintenance:
+- Update dependencies regularly
+- Monitor Gemini API changes
+- Test personality consistency after updates
+
+## Custom Domain (Optional)
+
+### Vercel:
+1. Add custom domain di dashboard
+2. Configure DNS records
+3. Automatic SSL certificate
+
+### Railway:
+1. Add custom domain di project settings
+2. Configure DNS
+3. SSL automatic
+
+## Troubleshooting
+
+### Common Issues:
+1. **API Key Error**: Check environment variables
+2. **Build Failure**: Verify Next.js 15 compatibility
+3. **Personality Loss**: Check systemInstruction implementation
+4. **Rate Limiting**: Monitor API usage
+
+### Support:
+- Vercel: Excellent documentation dan community
+- Railway: Good Discord community
+- Gemini API: Google AI Developer documentation
+
+**Bottom Line: Nekomo siap untuk deployment production! 🐱✨**
