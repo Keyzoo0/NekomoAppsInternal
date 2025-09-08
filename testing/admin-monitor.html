@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 Nekomo Admin Monitor</title>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #FF8C00 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #8B4513, #D2691E, #FF8C00);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .points-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .points-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .points-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .points-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #FFF8DC, #FFFACD, #FFEBCD);
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #D2691E;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .users-section {
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: #333;
+            border-bottom: 3px solid #D2691E;
+            padding-bottom: 10px;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .user-card {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            border-color: #D2691E;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #8B4513, #D2691E, #FF8C00);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-email {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .user-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-active { background: #28a745; }
+        .status-inactive { background: #dc3545; }
+        .status-unknown { background: #6c757d; }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #8B4513, #D2691E, #FF8C00);
+            color: white;
+            padding: 25px;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 25px;
+            top: 25px;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .close:hover {
+            opacity: 0.7;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .tracker-status {
+            background: linear-gradient(135deg, #FFF8DC, #FFFACD);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid #D2691E;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107, #fd7e14);
+        }
+
+        .calendar {
+            background: white;
+            border-radius: 15px;
+            border: 2px solid #e9ecef;
+            overflow: hidden;
+            margin-top: 25px;
+        }
+
+        .calendar-header {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+        }
+
+        .calendar-day-header {
+            background: linear-gradient(135deg, #FFFACD, #FFE4B5);
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: #8B4513;
+            border-right: 1px solid #e9ecef;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #e9ecef;
+            border-bottom: 1px solid #e9ecef;
+            position: relative;
+            background: white;
+        }
+
+        .calendar-day.today {
+            background: linear-gradient(135deg, #FFE4B5, #FFDAB9);
+            border: 2px solid #FF8C00;
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+        }
+
+        .calendar-day-number {
+            font-size: 0.9rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .activity-indicator {
+            display: flex;
+            gap: 2px;
+        }
+
+        .activity-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        .login-dot { background: #D2691E; }
+        .quiz-dot { background: #FF8C00; }
+        .game-dot { background: #6f42c1; }
+        .no-activity { background: #F5DEB3; }
+
+        .calendar-day:hover {
+            background: linear-gradient(135deg, #FFFACD, #FFE4B5) !important;
+            cursor: pointer;
+            transform: scale(1.05);
+            transition: all 0.2s ease;
+        }
+
+        .calendar-day.editing {
+            background: linear-gradient(135deg, #FFE4B5, #FFDAB9) !important;
+            border: 2px solid #FF8C00 !important;
+        }
+
+        /* Day Editor Modal Styles */
+        .day-editor {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+        }
+
+        .day-editor-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            animation: dayEditorSlideIn 0.3s ease;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        @keyframes dayEditorSlideIn {
+            from { opacity: 0; transform: translateY(-50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .day-editor-header {
+            background: linear-gradient(135deg, #8B4513, #D2691E, #FF8C00);
+            color: white;
+            padding: 25px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .day-editor-close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .day-editor-close:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .day-editor-body {
+            padding: 30px;
+        }
+
+        .status-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .status-toggle:hover {
+            border-color: #D2691E;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(210, 105, 30, 0.2);
+        }
+
+        .status-toggle.active {
+            border-color: #D2691E;
+            background: linear-gradient(135deg, #FFF8DC, #FFFACD);
+        }
+
+        .status-toggle .toggle-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-toggle .toggle-switch {
+            width: 50px;
+            height: 26px;
+            background: #ccc;
+            border-radius: 13px;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .status-toggle.active .toggle-switch {
+            background: #D2691E;
+        }
+
+        .status-toggle .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: white;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .status-toggle.active .toggle-switch::after {
+            transform: translateX(24px);
+        }
+
+        .day-editor-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-editor {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #8B4513, #D2691E);
+            color: white;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(210, 105, 30, 0.4);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2rem;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div id="totalPointsDisplay" class="points-display" style="display: none;">
+                <div class="points-info">
+                    <span style="font-size: 1.5rem;">🏆</span>
+                    <div>
+                        <div class="points-number" id="totalPointsNumber">0</div>
+                        <div class="points-label">Total Points</div>
+                    </div>
+                </div>
+                <div class="points-info">
+                    <span style="font-size: 1.2rem;">📈</span>
+                    <div>
+                        <div class="points-number" id="avgPointsNumber" style="font-size: 1.3rem;">0</div>
+                        <div class="points-label">Avg per User</div>
+                    </div>
+                </div>
+            </div>
+            <h1>🐱 Nekomo Admin Monitor</h1>
+            <p>Monitoring Panel untuk User Management & Activity Tracking</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalUsers">-</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="activeUsers">-</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="trackersCreated">-</div>
+                <div class="stat-label">Trackers Created</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalLogins">-</div>
+                <div class="stat-label">Total Logins Today</div>
+            </div>
+        </div>
+
+        <div class="users-section">
+            <h2 class="section-title">📋 Daftar Users Terdaftar</h2>
+            <div id="loadingUsers" class="loading">
+                🔄 Memuat data users dari Firestore...
+            </div>
+            <div id="usersGrid" class="users-grid" style="display: none;">
+                <!-- Users akan dimuat disini -->
+            </div>
+            <div id="errorUsers" class="error" style="display: none;">
+                <!-- Error message akan muncul disini -->
+            </div>
+        </div>
+    </div>
+
+    <!-- User Detail Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close">&times;</span>
+                <h2 id="modalUserName">User Details</h2>
+                <p id="modalUserEmail"></p>
+            </div>
+            <div class="modal-body">
+                <div id="trackerStatus" class="tracker-status">
+                    <!-- Tracker status akan dimuat disini -->
+                </div>
+                
+                <!-- Month Selector -->
+                <div id="monthSelector" style="background: linear-gradient(135deg, #FFF8DC, #FFFACD); padding: 15px; border-radius: 10px; margin: 20px 0; border-left: 4px solid #D2691E;">
+                    <h4 style="color: #8B4513; margin-bottom: 15px;">📅 Select Month to View/Edit</h4>
+                    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <label style="font-weight: bold; color: #8B4513;">Year:</label>
+                            <select id="yearSelector" style="padding: 8px; border: 2px solid #D2691E; border-radius: 8px; font-size: 1rem;" onchange="onMonthYearChange()">
+                                <!-- Years will be populated by JS -->
+                            </select>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <label style="font-weight: bold; color: #8B4513;">Month:</label>
+                            <select id="monthSelectorDropdown" style="padding: 8px; border: 2px solid #D2691E; border-radius: 8px; font-size: 1rem;" onchange="onMonthYearChange()">
+                                <option value="01">January</option>
+                                <option value="02">February</option>
+                                <option value="03">March</option>
+                                <option value="04">April</option>
+                                <option value="05">May</option>
+                                <option value="06">June</option>
+                                <option value="07">July</option>
+                                <option value="08">August</option>
+                                <option value="09">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                        <button onclick="createTrackerForSelectedMonth()" style="background: linear-gradient(135deg, #D2691E, #FF8C00); color: white; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                            🛠️ Create Tracker for This Month
+                        </button>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 0.9rem; color: #8B4513;">
+                        💡 <strong>Tip:</strong> Select any month/year to view or edit user data. Create tracker if month doesn't exist yet.
+                    </div>
+                </div>
+                
+                <div id="calendarContainer">
+                    <!-- Calendar akan dimuat disini -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Editor Modal -->
+    <div id="dayEditor" class="day-editor">
+        <div class="day-editor-content">
+            <div class="day-editor-header">
+                <span class="day-editor-close">&times;</span>
+                <h2 id="dayEditorTitle">Edit Day Status</h2>
+                <p id="dayEditorDate">Tanggal X, Bulan YYYY</p>
+            </div>
+            <div class="day-editor-body">
+                <div id="loginToggle" class="status-toggle" onclick="toggleStatus('login')">
+                    <div class="toggle-info">
+                        <div class="activity-dot login-dot"></div>
+                        <div>
+                            <div style="font-weight: bold;">Login Status</div>
+                            <div style="font-size: 0.9rem; color: #666;">User melakukan login pada hari ini</div>
+                        </div>
+                    </div>
+                    <div class="toggle-switch"></div>
+                </div>
+
+                <div id="quizToggle" class="status-toggle" onclick="toggleStatus('quiz')">
+                    <div class="toggle-info">
+                        <div class="activity-dot quiz-dot"></div>
+                        <div>
+                            <div style="font-weight: bold;">Quiz Status</div>
+                            <div style="font-size: 0.9rem; color: #666;">User menyelesaikan quiz mental health</div>
+                        </div>
+                    </div>
+                    <div class="toggle-switch"></div>
+                </div>
+
+                <div id="gameToggle" class="status-toggle" onclick="toggleStatus('game')">
+                    <div class="toggle-info">
+                        <div class="activity-dot" style="background: #6f42c1;"></div>
+                        <div>
+                            <div style="font-weight: bold;">Game Status</div>
+                            <div style="font-size: 0.9rem; color: #666;">User menyelesaikan game pernafasan</div>
+                        </div>
+                    </div>
+                    <div class="toggle-switch"></div>
+                </div>
+
+                <div id="scoreDisplay" style="margin-top: 20px; padding: 15px; background: linear-gradient(135deg, #FFF8DC, #FFFACD); border-radius: 10px; border-left: 4px solid #D2691E;">
+                    <h4 style="color: #8B4513; margin-bottom: 15px;">🧠 DASS-21 Scores for This Date</h4>
+                    
+                    <!-- Score Input Fields -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 15px;">
+                        <div>
+                            <label style="display: block; font-weight: bold; color: #8B4513; margin-bottom: 5px;">Depression (0-42+)</label>
+                            <input type="number" id="depressionScore" min="0" max="42" 
+                                   style="width: 100%; padding: 8px; border: 2px solid #D2691E; border-radius: 8px; font-size: 1rem; text-align: center;"
+                                   onchange="updateScorePreview()" oninput="updateScorePreview()" />
+                            <div id="depressionCategory" style="font-size: 0.8rem; font-weight: bold; text-align: center; margin-top: 5px;"></div>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; font-weight: bold; color: #8B4513; margin-bottom: 5px;">Anxiety (0-42+)</label>
+                            <input type="number" id="anxietyScore" min="0" max="42"
+                                   style="width: 100%; padding: 8px; border: 2px solid #D2691E; border-radius: 8px; font-size: 1rem; text-align: center;"
+                                   onchange="updateScorePreview()" oninput="updateScorePreview()" />
+                            <div id="anxietyCategory" style="font-size: 0.8rem; font-weight: bold; text-align: center; margin-top: 5px;"></div>
+                        </div>
+                        
+                        <div>
+                            <label style="display: block; font-weight: bold; color: #8B4513; margin-bottom: 5px;">Stress (0-42+)</label>
+                            <input type="number" id="stressScore" min="0" max="42"
+                                   style="width: 100%; padding: 8px; border: 2px solid #D2691E; border-radius: 8px; font-size: 1rem; text-align: center;"
+                                   onchange="updateScorePreview()" oninput="updateScorePreview()" />
+                            <div id="stressCategory" style="font-size: 0.8rem; font-weight: bold; text-align: center; margin-top: 5px;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Current Score Display -->
+                    <div id="scoreDetails" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; font-size: 0.9rem;">
+                        <!-- Current scores will be displayed here -->
+                    </div>
+                    
+                    <!-- Helper Text -->
+                    <div style="margin-top: 10px; padding: 10px; background: rgba(139, 69, 19, 0.1); border-radius: 8px; font-size: 0.8rem; color: #8B4513;">
+                        💡 <strong>Tip:</strong> Enter final DASS-21 scores (raw score × 2). Leave empty or 0 for no quiz data.
+                    </div>
+                </div>
+
+                <div class="day-editor-actions">
+                    <button class="btn-editor btn-save" onclick="saveDayChanges()">
+                        💾 Save Changes
+                    </button>
+                    <button class="btn-editor btn-cancel" onclick="closeDayEditor()">
+                        ❌ Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            // TODO: Replace with your Firebase config
+            apiKey: "AIzaSyDPo8_4B1jAkvT-_uJTg9OOlkPD9bQJGXE",
+            authDomain: "monitoringaquarium-52f11.firebaseapp.com",
+            projectId: "monitoringaquarium-52f11",
+            storageBucket: "monitoringaquarium-52f11.firebasestorage.app",
+            messagingSenderId: "1070734756765",
+            appId: "1:1070734756765:web:f5beece7b29a2b48a8e4b8"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Global variables
+        let allUsers = [];
+        let allTrackers = [];
+        let currentUser = null;
+        let isAuthenticated = false;
+        
+        // Day editing variables
+        let currentEditingDay = null;
+        let currentEditingData = null;
+        let tempDayStatus = { hasLogin: false, hasQuiz: false, hasGame: false };
+        let tempFinalScore = { depression: 0, anxiety: 0, stress: 0 };
+        
+        // Month selection variables
+        let selectedMonth = getCurrentMonth(); // Default to current month
+
+        // Utility functions
+        function getCurrentMonth() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = (now.getMonth() + 1).toString().padStart(2, '0');
+            return `${year}-${month}`;
+        }
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month, 0).getDate();
+        }
+
+        function getTodayString() {
+            return new Date().getDate().toString().padStart(2, '0');
+        }
+
+        // Calculate user points based on login and quiz activities
+        function calculateUserPoints(userId) {
+            let totalPoints = 0;
+            
+            // Find all trackers for this user (all months)
+            const userTrackers = allTrackers.filter(tracker => tracker.userId === userId);
+            
+            userTrackers.forEach(tracker => {
+                if (tracker.days) {
+                    Object.values(tracker.days).forEach(day => {
+                        if (day.hasLogin) {
+                            totalPoints += 10; // 10 points for each login
+                        }
+                        if (day.hasQuiz) {
+                            totalPoints += 50; // 50 points for each quiz
+                        }
+                        if (day.hasGame) {
+                            totalPoints += 25; // 25 points for each game
+                        }
+                    });
+                }
+            });
+            
+            return totalPoints;
+        }
+        
+        // Calculate total points across all users
+        function calculateTotalPoints() {
+            let totalPoints = 0;
+            allUsers.forEach(user => {
+                totalPoints += calculateUserPoints(user.id);
+            });
+            return totalPoints;
+        }
+        
+        // Update points display in header
+        function updatePointsDisplay() {
+            const totalPoints = calculateTotalPoints();
+            const avgPoints = allUsers.length > 0 ? Math.round(totalPoints / allUsers.length) : 0;
+            
+            document.getElementById('totalPointsNumber').textContent = totalPoints.toLocaleString();
+            document.getElementById('avgPointsNumber').textContent = avgPoints.toLocaleString();
+            document.getElementById('totalPointsDisplay').style.display = 'flex';
+        }
+
+        // Load all users from Firestore
+        async function loadUsers() {
+            try {
+                console.log('🔄 Loading users from Firestore...');
+                
+                // Try to load users with current permissions
+                const usersSnapshot = await db.collection('users').get();
+                allUsers = [];
+                
+                usersSnapshot.forEach(doc => {
+                    allUsers.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                console.log(`✅ Loaded ${allUsers.length} users`);
+                await loadTrackers();
+                displayUsers();
+                updateStats();
+            } catch (error) {
+                console.error('❌ Error loading users:', error);
+                
+                if (error.code === 'permission-denied') {
+                    document.getElementById('errorUsers').innerHTML = `
+                        <h3>🔒 Permission Error</h3>
+                        <p><strong>Firestore rules tidak mengizinkan admin access.</strong></p>
+                        <p>Untuk testing admin panel, update Firestore rules dengan:</p>
+                        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; font-family: monospace; font-size: 0.9rem;">
+firebase deploy --only firestore:rules
+                        </div>
+                        <p>Atau copy isi dari: <code>firestore.rules.testing</code></p>
+                        <button class="btn" onclick="showRulesFix()">📋 Show Rules Fix</button>
+                    `;
+                } else {
+                    document.getElementById('errorUsers').innerHTML = `❌ Error: ${error.message}`;
+                }
+                
+                document.getElementById('errorUsers').style.display = 'block';
+                document.getElementById('loadingUsers').style.display = 'none';
+            }
+        }
+        
+        // Show rules fix instructions
+        function showRulesFix() {
+            alert(`
+🔧 FIRESTORE RULES FIX FOR TESTING:
+
+1. Replace your firestore.rules with:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /userDailyTracker/{document} {
+      allow read, write: if true;
+    }
+  }
+}
+
+2. Deploy: firebase deploy --only firestore:rules
+
+3. Refresh this page
+
+⚠️ WARNING: Only for testing! Revert after testing.
+            `);
+        }
+
+        // Load all trackers from Firestore
+        async function loadTrackers() {
+            try {
+                console.log('🔄 Loading trackers from Firestore...');
+                const trackersSnapshot = await db.collection('userDailyTracker').get();
+                allTrackers = [];
+                
+                trackersSnapshot.forEach(doc => {
+                    allTrackers.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                console.log(`✅ Loaded ${allTrackers.length} trackers`);
+            } catch (error) {
+                console.error('❌ Error loading trackers:', error);
+            }
+        }
+
+        // Display users in grid
+        function displayUsers() {
+            const usersGrid = document.getElementById('usersGrid');
+            const loading = document.getElementById('loadingUsers');
+            
+            console.log('📋 Displaying users:', allUsers.length);
+            console.log('🗂️ Available trackers:', allTrackers.length);
+            
+            if (allUsers.length === 0) {
+                usersGrid.innerHTML = '<p class="text-center">Tidak ada users yang ditemukan.</p>';
+            } else {
+                usersGrid.innerHTML = allUsers.map((user, index) => {
+                    const currentMonth = getCurrentMonth();
+                    const hasTracker = allTrackers.some(tracker => 
+                        tracker.userId === user.id && tracker.month === currentMonth
+                    );
+                    
+                    // Debug info for first user
+                    if (index === 0) {
+                        console.log('🔍 User sample:', {
+                            id: user.id,
+                            nickname: user.nickname,
+                            hasTracker: hasTracker,
+                            currentMonth: currentMonth
+                        });
+                    }
+                    
+                    const statusClass = hasTracker ? 'status-active' : 'status-inactive';
+                    const initial = user.nickname ? user.nickname.charAt(0).toUpperCase() : '?';
+                    
+                    // Calculate user points and game count
+                    const userPoints = calculateUserPoints(user.id);
+                    const userGameCount = allTrackers
+                        .filter(tracker => tracker.userId === user.id)
+                        .reduce((total, tracker) => {
+                            if (tracker.days) {
+                                return total + Object.values(tracker.days).filter(day => day.hasGame).length;
+                            }
+                            return total;
+                        }, 0);
+                    
+                    return `
+                        <div class="user-card" onclick="openUserModal('${user.id}')">
+                            <div class="user-status ${statusClass}" title="${hasTracker ? 'Has tracker' : 'No tracker'}"></div>
+                            <div class="user-avatar">${initial}</div>
+                            <div class="user-name">${user.nickname || 'No Nickname'}</div>
+                            <div class="user-email">${user.email}</div>
+                            <div style="font-size: 0.8rem; color: #666; margin: 5px 0;">
+                                ${hasTracker ? '✅ Tracker Active' : '❌ No Tracker'} (${currentMonth})
+                            </div>
+                            <div style="font-size: 0.8rem; color: #666; margin: 2px 0;">
+                                🎮 ${userGameCount} games completed
+                            </div>
+                            <div style="font-size: 1rem; font-weight: bold; color: #D2691E; display: flex; align-items: center; gap: 5px; justify-content: center; margin-top: 10px; background: linear-gradient(135deg, #FFF8DC, #FFFACD); padding: 8px; border-radius: 15px;">
+                                <span>🏆</span> ${userPoints} Points
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            
+            loading.style.display = 'none';
+            usersGrid.style.display = 'grid';
+        }
+
+        // Update statistics
+        function updateStats() {
+            const currentMonth = getCurrentMonth();
+            const usersWithTrackers = allUsers.filter(user => 
+                allTrackers.some(tracker => tracker.userId === user.id && tracker.month === currentMonth)
+            ).length;
+
+            const todayString = getTodayString();
+            const totalLoginsToday = allTrackers
+                .filter(tracker => tracker.month === currentMonth)
+                .reduce((total, tracker) => {
+                    if (tracker.days && tracker.days[todayString] && tracker.days[todayString].hasLogin) {
+                        return total + 1;
+                    }
+                    return total;
+                }, 0);
+
+            document.getElementById('totalUsers').textContent = allUsers.length;
+            document.getElementById('activeUsers').textContent = usersWithTrackers;
+            document.getElementById('trackersCreated').textContent = allTrackers.length;
+            document.getElementById('totalLogins').textContent = totalLoginsToday;
+            
+            // Update points display
+            updatePointsDisplay();
+        }
+
+        // Open user modal
+        async function openUserModal(userId) {
+            console.log('🔍 Opening modal for user ID:', userId);
+            
+            currentUser = allUsers.find(u => u.id === userId);
+            if (!currentUser) {
+                console.error('❌ User not found:', userId);
+                return;
+            }
+
+            console.log('✅ Found user:', currentUser);
+
+            const modal = document.getElementById('userModal');
+            const modalName = document.getElementById('modalUserName');
+            const modalEmail = document.getElementById('modalUserEmail');
+            
+            modalName.textContent = `🐱 ${currentUser.nickname || 'No Nickname'}`;
+            modalEmail.textContent = currentUser.email;
+            
+            console.log('🔄 Loading tracker for user:', userId);
+            await loadUserTracker(userId);
+            modal.style.display = 'block';
+            console.log('✅ Modal opened successfully');
+        }
+
+        // Load user tracker data
+        // Initialize month selector
+        function initializeMonthSelector() {
+            const yearSelector = document.getElementById('yearSelector');
+            const monthSelector = document.getElementById('monthSelectorDropdown');
+            
+            // Populate years (2023 - current year + 1)
+            const currentYear = new Date().getFullYear();
+            yearSelector.innerHTML = '';
+            
+            for (let year = 2023; year <= currentYear + 1; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) option.selected = true;
+                yearSelector.appendChild(option);
+            }
+            
+            // Set current month as selected
+            const currentMonth = new Date().getMonth() + 1;
+            monthSelector.value = currentMonth.toString().padStart(2, '0');
+            
+            // Update selectedMonth
+            selectedMonth = getCurrentMonth();
+        }
+        
+        // Handle month/year change
+        function onMonthYearChange() {
+            const year = document.getElementById('yearSelector').value;
+            const month = document.getElementById('monthSelectorDropdown').value;
+            
+            selectedMonth = `${year}-${month}`;
+            
+            console.log('📅 Month changed to:', selectedMonth);
+            
+            // Reload tracker data for selected month if user is selected
+            if (currentUser) {
+                loadUserTrackerForMonth(currentUser.id, selectedMonth);
+            }
+        }
+        
+        // Create tracker for selected month
+        async function createTrackerForSelectedMonth() {
+            if (!currentUser) {
+                alert('❌ Please select a user first');
+                return;
+            }
+            
+            await createUserTrackerForMonth(currentUser.id, selectedMonth);
+        }
+
+        // Load user tracker for specific month
+        async function loadUserTrackerForMonth(userId, month) {
+            const trackerStatus = document.getElementById('trackerStatus');
+            const calendarContainer = document.getElementById('calendarContainer');
+            
+            try {
+                const docId = `${userId}_${month}`;
+                console.log('📄 Looking for tracker document:', docId);
+                
+                const trackerDoc = await db.collection('userDailyTracker').doc(docId).get();
+                console.log('📄 Document retrieved:', {
+                    exists: trackerDoc.exists,
+                    id: trackerDoc.id,
+                    hasData: !!trackerDoc.data()
+                });
+                
+                if (trackerDoc.exists) {
+                    const trackerData = trackerDoc.data();
+                    
+                    // Handle timestamp formatting safely
+                    let createdAtStr = 'N/A';
+                    let updatedAtStr = 'N/A';
+                    
+                    try {
+                        if (trackerData.createdAt) {
+                            if (typeof trackerData.createdAt.toDate === 'function') {
+                                createdAtStr = trackerData.createdAt.toDate().toLocaleString('id-ID');
+                            } else if (trackerData.createdAt instanceof Date) {
+                                createdAtStr = trackerData.createdAt.toLocaleString('id-ID');
+                            }
+                        }
+                        
+                        if (trackerData.updatedAt) {
+                            if (typeof trackerData.updatedAt.toDate === 'function') {
+                                updatedAtStr = trackerData.updatedAt.toDate().toLocaleString('id-ID');
+                            } else if (trackerData.updatedAt instanceof Date) {
+                                updatedAtStr = trackerData.updatedAt.toLocaleString('id-ID');
+                            }
+                        }
+                    } catch (dateError) {
+                        console.warn('⚠️ Error formatting dates:', dateError);
+                    }
+                    
+                    // Calculate user points
+                    const userPoints = calculateUserPoints(currentUser.id);
+                    const loginCount = Object.values(trackerData.days).filter(day => day.hasLogin).length;
+                    const quizCount = Object.values(trackerData.days).filter(day => day.hasQuiz).length;
+                    const gameCount = Object.values(trackerData.days).filter(day => day.hasGame).length;
+                    
+                    trackerStatus.innerHTML = `
+                        <h3>📅 Tracker Status - ${month}</h3>
+                        <p>✅ <strong>Monthly tracker sudah tersedia</strong></p>
+                        <p>📊 <strong>Created:</strong> ${createdAtStr}</p>
+                        <p>🔄 <strong>Updated:</strong> ${updatedAtStr}</p>
+                        <p>📈 <strong>Total Days:</strong> ${Object.keys(trackerData.days || {}).length}</p>
+                        <div style="background: linear-gradient(135deg, #FFF8DC, #FFFACD); padding: 15px; border-radius: 10px; margin-top: 15px; border-left: 4px solid #D2691E;">
+                            <h4 style="color: #8B4513; margin-bottom: 10px;">🏆 User Points Summary</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; font-size: 0.9rem;">
+                                <div><strong>🏆 Total Points:</strong> <span style="color: #D2691E; font-weight: bold;">${userPoints}</span></div>
+                                <div><strong>📅 Login Days:</strong> <span style="color: #D2691E; font-weight: bold;">${loginCount} (${loginCount * 10}pts)</span></div>
+                                <div><strong>🧠 Quiz Days:</strong> <span style="color: #D2691E; font-weight: bold;">${quizCount} (${quizCount * 50}pts)</span></div>
+                                <div><strong>🎮 Game Days:</strong> <span style="color: #D2691E; font-weight: bold;">${gameCount} (${gameCount * 25}pts)</span></div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    displayUserCalendarForMonth(trackerData, month);
+                } else {
+                    trackerStatus.innerHTML = `
+                        <h3>❌ Tracker Status - ${month}</h3>
+                        <p><strong>Monthly tracker belum ada untuk bulan ini</strong></p>
+                        <button class="btn btn-success" onclick="createUserTrackerForMonth('${userId}', '${month}')">
+                            🛠️ Buat Monthly Tracker
+                        </button>
+                    `;
+                    // Show empty calendar for the selected month
+                    displayUserCalendarForMonth(null, month);
+                }
+            } catch (error) {
+                console.error('❌ Error loading user tracker:', error);
+                trackerStatus.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>Gagal memuat tracker data: ${error.message}</p>
+                    <p>Error type: ${error.name}</p>
+                    <button class="btn" onclick="loadUserTrackerForMonth('${userId}', '${month}')">🔄 Retry</button>
+                `;
+            }
+        }
+        
+        // Wrapper function for backward compatibility
+        async function loadUserTracker(userId) {
+            // Initialize month selector when opening user detail
+            initializeMonthSelector();
+            
+            // Load data for current selected month
+            await loadUserTrackerForMonth(userId, selectedMonth);
+        }
+
+        // Create user tracker for specific month
+        async function createUserTrackerForMonth(userId, month) {
+            const [year, monthNum] = month.split('-').map(Number);
+            const daysInMonth = getDaysInMonth(year, monthNum);
+            
+            const days = {};
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayStr = day.toString().padStart(2, '0');
+                days[dayStr] = {
+                    hasLogin: false,
+                    hasQuiz: false,
+                    hasGame: false,
+                    finalScore: { depression: 0, anxiety: 0, stress: 0 }
+                };
+            }
+
+            const monthlyData = {
+                userId: userId,
+                month: month,
+                days: days,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            try {
+                console.log('🛠️ Creating tracker for user:', userId, 'month:', month);
+                await db.collection('userDailyTracker').doc(`${userId}_${month}`).set(monthlyData);
+                console.log('✅ Tracker created successfully');
+                
+                // Reload data
+                await loadTrackers();
+                await loadUserTrackerForMonth(userId, month);
+                updateStats();
+                
+                alert(`✅ Monthly tracker for ${month} berhasil dibuat!`);
+            } catch (error) {
+                console.error('❌ Error creating tracker:', error);
+                console.error('Error details:', error);
+                alert(`❌ Error: ${error.message}\n\nCheck console for details.`);
+            }
+        }
+        
+        // Wrapper function for backward compatibility
+        async function createUserTracker(userId) {
+            const currentMonth = getCurrentMonth();
+            await createUserTrackerForMonth(userId, currentMonth);
+        }
+
+        // Display user calendar
+        function displayUserCalendar(trackerData) {
+            // Store tracker data globally for day editing
+            currentEditingData = trackerData;
+            const calendarContainer = document.getElementById('calendarContainer');
+            const [year, month] = trackerData.month.split('-').map(Number);
+            const daysInMonth = getDaysInMonth(year, month);
+            const firstDay = new Date(year, month - 1, 1).getDay();
+            const today = new Date();
+            const todayString = getTodayString();
+            
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            
+            let calendarHTML = `
+                <div class="calendar">
+                    <div class="calendar-header">
+                        📅 ${monthNames[month - 1]} ${year}
+                    </div>
+                    <div class="calendar-grid">
+            `;
+            
+            // Day headers
+            dayNames.forEach(day => {
+                calendarHTML += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div class="calendar-day"></div>';
+            }
+            
+            // Calendar days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayStr = day.toString().padStart(2, '0');
+                const dayData = trackerData.days[dayStr];
+                const isToday = day === today.getDate() && 
+                               month === (today.getMonth() + 1) && 
+                               year === today.getFullYear();
+                
+                let indicators = '';
+                if (dayData) {
+                    indicators = `
+                        <div class="activity-indicator">
+                            <div class="activity-dot ${dayData.hasLogin ? 'login-dot' : 'no-activity'}" title="Login"></div>
+                            <div class="activity-dot ${dayData.hasQuiz ? 'quiz-dot' : 'no-activity'}" title="Quiz"></div>
+                            <div class="activity-dot ${dayData.hasGame ? 'game-dot' : 'no-activity'}" title="Game"></div>
+                        </div>
+                    `;
+                } else {
+                    indicators = `
+                        <div class="activity-indicator">
+                            <div class="activity-dot no-activity"></div>
+                            <div class="activity-dot no-activity"></div>
+                            <div class="activity-dot no-activity"></div>
+                        </div>
+                    `;
+                }
+                
+                calendarHTML += `
+                    <div class="calendar-day ${isToday ? 'today' : ''}" onclick="openDayEditor('${dayStr}', ${JSON.stringify(dayData || {hasLogin: false, hasQuiz: false, hasGame: false}).replace(/"/g, '&quot;')})">
+                        <div class="calendar-day-number">${day}</div>
+                        ${indicators}
+                    </div>
+                `;
+            }
+            
+            calendarHTML += '</div></div>';
+            
+            // Activity summary
+            const loginDays = Object.values(trackerData.days).filter(day => day.hasLogin).length;
+            const quizDays = Object.values(trackerData.days).filter(day => day.hasQuiz).length;
+            const gameDays = Object.values(trackerData.days).filter(day => day.hasGame).length;
+            
+            // Calculate points for this month
+            const monthPoints = (loginDays * 10) + (quizDays * 50) + (gameDays * 25);
+            
+            calendarHTML += `
+                <div style="padding: 20px; background: linear-gradient(135deg, #FFF8DC, #FFFACD); margin-top: 20px; border-radius: 10px; border-left: 4px solid #D2691E;">
+                    <h3 style="margin-bottom: 15px; color: #8B4513;">📊 Monthly Activity Summary</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div class="activity-dot login-dot"></div>
+                                <span style="color: #8B4513;">Login Days: <strong style="color: #D2691E;">${loginDays}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div class="activity-dot quiz-dot"></div>
+                                <span style="color: #8B4513;">Quiz Days: <strong style="color: #D2691E;">${quizDays}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div class="activity-dot game-dot"></div>
+                                <span style="color: #8B4513;">Game Days: <strong style="color: #D2691E;">${gameDays}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <span style="color: #8B4513;">Completion Rate: <strong style="color: #D2691E;">${Math.round((quizDays/Math.max(loginDays,1))*100) || 0}%</strong></span>
+                        </div>
+                        <div>
+                            <span style="color: #8B4513;">🏆 Month Points: <strong style="color: #FF8C00; font-size: 1.1rem;">${monthPoints}</strong></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            calendarContainer.innerHTML = calendarHTML;
+        }
+        
+        // New function to display calendar for any month (with ALL dates)
+        function displayUserCalendarForMonth(trackerData, month) {
+            // Store tracker data globally for day editing  
+            currentEditingData = trackerData;
+            const calendarContainer = document.getElementById('calendarContainer');
+            const [year, monthNum] = month.split('-').map(Number);
+            const daysInMonth = getDaysInMonth(year, monthNum);
+            const firstDay = new Date(year, monthNum - 1, 1).getDay();
+            const today = new Date();
+            
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            
+            let calendarHTML = `
+                <div class="calendar">
+                    <div class="calendar-header">
+                        📅 ${monthNames[monthNum - 1]} ${year}
+                    </div>
+                    <div class="calendar-grid">
+            `;
+            
+            // Day headers
+            dayNames.forEach(day => {
+                calendarHTML += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            // Empty cells for days before month starts
+            for (let i = 0; i < firstDay; i++) {
+                calendarHTML += '<div class="calendar-day"></div>';
+            }
+            
+            let loginDays = 0;
+            let quizDays = 0;
+            let gameDays = 0;
+            
+            // Calendar days - SHOW ALL DATES (1-31)
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayStr = day.toString().padStart(2, '0');
+                
+                // Get day data or create default
+                let dayData = null;
+                if (trackerData && trackerData.days && trackerData.days[dayStr]) {
+                    dayData = trackerData.days[dayStr];
+                } else {
+                    // Default data for dates without activity
+                    dayData = {
+                        hasLogin: false,
+                        hasQuiz: false,
+                        hasGame: false,
+                        finalScore: { depression: 0, anxiety: 0, stress: 0 }
+                    };
+                }
+                
+                // Count for summary (only if real data exists)
+                if (trackerData && trackerData.days && trackerData.days[dayStr]) {
+                    if (dayData.hasLogin) loginDays++;
+                    if (dayData.hasQuiz) quizDays++;
+                    if (dayData.hasGame) gameDays++;
+                }
+                
+                const isToday = day === today.getDate() && 
+                               monthNum === (today.getMonth() + 1) && 
+                               year === today.getFullYear();
+                
+                let indicators = '';
+                let hasRealData = trackerData && trackerData.days && trackerData.days[dayStr];
+                
+                if (hasRealData) {
+                    // Real data exists - show actual indicators for all 3 activities
+                    indicators = `
+                        <div class="activity-indicator">
+                            <div class="activity-dot ${dayData.hasLogin ? 'login-dot' : 'no-activity'}" title="Login"></div>
+                            <div class="activity-dot ${dayData.hasQuiz ? 'quiz-dot' : 'no-activity'}" title="Quiz"></div>
+                            <div class="activity-dot ${dayData.hasGame ? 'game-dot' : 'no-activity'}" title="Game"></div>
+                        </div>
+                    `;
+                } else {
+                    // No real data - show empty indicators but still clickable
+                    indicators = `
+                        <div class="activity-indicator">
+                            <div class="activity-dot no-activity" style="opacity: 0.3;"></div>
+                            <div class="activity-dot no-activity" style="opacity: 0.3;"></div>
+                            <div class="activity-dot no-activity" style="opacity: 0.3;"></div>
+                        </div>
+                    `;
+                }
+                
+                // All dates are clickable for editing
+                calendarHTML += `
+                    <div class="calendar-day ${isToday ? 'today' : ''} ${!hasRealData ? 'no-data' : ''}" 
+                         onclick="openDayEditor('${dayStr}', ${JSON.stringify(dayData).replace(/"/g, '&quot;')}, '${month}')"
+                         title="${hasRealData ? 'Click to edit' : 'Click to add data for this date'}">
+                        <div class="calendar-day-number">${day}</div>
+                        ${indicators}
+                        ${dayData.finalScore && (dayData.finalScore.depression > 0 || dayData.finalScore.anxiety > 0 || dayData.finalScore.stress > 0) ? 
+                          '<div style="font-size: 0.7rem; color: #D2691E; font-weight: bold;">📊</div>' : ''}
+                    </div>
+                `;
+            }
+            
+            calendarHTML += '</div></div>';
+            
+            // Activity summary
+            const monthPoints = (loginDays * 10) + (quizDays * 50) + (gameDays * 25);
+            
+            calendarHTML += `
+                <div style="padding: 20px; background: linear-gradient(135deg, #FFF8DC, #FFFACD); margin-top: 20px; border-radius: 10px; border-left: 4px solid #D2691E;">
+                    <h3 style="margin-bottom: 15px; color: #8B4513;">📊 Monthly Activity Summary</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div class="activity-dot login-dot"></div>
+                                <span style="color: #8B4513;">Login Days: <strong style="color: #D2691E;">${loginDays}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div class="activity-dot quiz-dot"></div>
+                                <span style="color: #8B4513;">Quiz Days: <strong style="color: #D2691E;">${quizDays}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 5px;">
+                                <div class="activity-dot game-dot"></div>
+                                <span style="color: #8B4513;">Game Days: <strong style="color: #D2691E;">${gameDays}</strong></span>
+                            </div>
+                        </div>
+                        <div>
+                            <span style="color: #8B4513;">Completion Rate: <strong style="color: #D2691E;">${Math.round((quizDays/Math.max(loginDays,1))*100) || 0}%</strong></span>
+                        </div>
+                        <div>
+                            <span style="color: #8B4513;">🏆 Month Points: <strong style="color: #FF8C00; font-size: 1.1rem;">${monthPoints}</strong></span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: rgba(139, 69, 19, 0.1); border-radius: 8px; font-size: 0.9rem; color: #8B4513;">
+                        💡 <strong>Admin Panel:</strong> All dates are clickable for editing. Light dots indicate no data yet. Click any date to add or modify login/quiz status and DASS-21 scores.
+                    </div>
+                </div>
+            `;
+            
+            calendarContainer.innerHTML = calendarHTML;
+        }
+
+        // Modal close functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('userModal');
+            const closeBtn = document.querySelector('.close');
+            
+            closeBtn.onclick = function() {
+                modal.style.display = 'none';
+            }
+            
+            window.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            }
+        });
+
+        // Day Editor Functions
+        function openDayEditor(dayStr, dayData, month = null) {
+            console.log('📝 Opening day editor for:', dayStr, dayData, 'month:', month);
+            
+            currentEditingDay = dayStr;
+            currentEditingData = dayData;
+            tempDayStatus = {
+                hasLogin: dayData.hasLogin || false,
+                hasQuiz: dayData.hasQuiz || false,
+                hasGame: dayData.hasGame || false
+            };
+            
+            // Initialize tempFinalScore
+            tempFinalScore = {
+                depression: (dayData.finalScore && dayData.finalScore.depression) || 0,
+                anxiety: (dayData.finalScore && dayData.finalScore.anxiety) || 0,
+                stress: (dayData.finalScore && dayData.finalScore.stress) || 0
+            };
+            
+            // Format date for display
+            const targetMonth = month || selectedMonth || getCurrentMonth();
+            const [year, monthNum] = targetMonth.split('-');
+            const monthNames = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            const dayNumber = parseInt(dayStr);
+            const monthName = monthNames[parseInt(monthNum) - 1];
+            
+            document.getElementById('dayEditorDate').textContent = `${dayNumber} ${monthName} ${year}`;
+            
+            // Update toggles
+            updateToggleDisplay();
+            
+            // Populate finalScore input fields
+            document.getElementById('depressionScore').value = tempFinalScore.depression;
+            document.getElementById('anxietyScore').value = tempFinalScore.anxiety;
+            document.getElementById('stressScore').value = tempFinalScore.stress;
+            
+            // Update score preview with current values
+            updateScorePreview();
+            
+            // Display finalScore if available
+            displayFinalScore(dayData);
+            
+            // Show modal
+            document.getElementById('dayEditor').style.display = 'block';
+        }
+        
+        // Display finalScore in day editor
+        function displayFinalScore(dayData) {
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const scoreDetails = document.getElementById('scoreDetails');
+            
+            console.log('🔧 displayFinalScore called with dayData:', dayData);
+            console.log('🔧 dayData.finalScore:', dayData.finalScore);
+            
+            // FOR ADMIN: Always show scoreDisplay so admin can input/edit scores
+            // Get finalScore values (either existing or default 0,0,0)
+            const depression = (dayData.finalScore && dayData.finalScore.depression) || 0;
+            const anxiety = (dayData.finalScore && dayData.finalScore.anxiety) || 0;
+            const stress = (dayData.finalScore && dayData.finalScore.stress) || 0;
+            
+            const getScoreCategory = (score, type) => {
+                const thresholds = {
+                    depression: { normal: 9, mild: 13, moderate: 20, severe: 27 },
+                    anxiety: { normal: 7, mild: 9, moderate: 14, severe: 19 },
+                    stress: { normal: 14, mild: 18, moderate: 25, severe: 33 }
+                };
+                
+                const threshold = thresholds[type];
+                if (score <= threshold.normal) return 'Normal';
+                if (score <= threshold.mild) return 'Mild';
+                if (score <= threshold.moderate) return 'Moderate';
+                if (score <= threshold.severe) return 'Severe';
+                return 'Extremely Severe';
+            };
+            
+            const getCategoryColor = (category) => {
+                switch(category) {
+                    case 'Normal': return '#28a745';
+                    case 'Mild': return '#ffc107';
+                    case 'Moderate': return '#fd7e14';
+                    case 'Severe': return '#dc3545';
+                    case 'Extremely Severe': return '#6f1e51';
+                    default: return '#6c757d';
+                }
+            };
+            
+            const depCategory = getScoreCategory(depression, 'depression');
+            const anxCategory = getScoreCategory(anxiety, 'anxiety');
+            const stressCategory = getScoreCategory(stress, 'stress');
+            
+            // Always update the scoreDetails display
+            scoreDetails.innerHTML = `
+                <div style="text-align: center; padding: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="font-weight: bold; color: ${getCategoryColor(depCategory)};">${depression}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Depression</div>
+                    <div style="font-size: 0.7rem; font-weight: bold; color: ${getCategoryColor(depCategory)};">${depCategory}</div>
+                </div>
+                <div style="text-align: center; padding: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="font-weight: bold; color: ${getCategoryColor(anxCategory)};">${anxiety}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Anxiety</div>
+                    <div style="font-size: 0.7rem; font-weight: bold; color: ${getCategoryColor(anxCategory)};">${anxCategory}</div>
+                </div>
+                <div style="text-align: center; padding: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="font-weight: bold; color: ${getCategoryColor(stressCategory)};">${stress}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Stress</div>
+                    <div style="font-size: 0.7rem; font-weight: bold; color: ${getCategoryColor(stressCategory)};">${stressCategory}</div>
+                </div>
+            `;
+            
+            // FOR ADMIN PANEL: Always show scoreDisplay so admin can input manual scores
+            scoreDisplay.style.display = 'block';
+        }
+        
+        // Update score preview with real-time category display
+        function updateScorePreview() {
+            const depressionScore = parseInt(document.getElementById('depressionScore').value) || 0;
+            const anxietyScore = parseInt(document.getElementById('anxietyScore').value) || 0;
+            const stressScore = parseInt(document.getElementById('stressScore').value) || 0;
+            
+            console.log('🔧 updateScorePreview called with:', { depressionScore, anxietyScore, stressScore });
+            
+            // Update tempFinalScore
+            tempFinalScore = {
+                depression: depressionScore,
+                anxiety: anxietyScore,
+                stress: stressScore
+            };
+            
+            console.log('🔧 tempFinalScore updated to:', tempFinalScore);
+            
+            const getScoreCategory = (score, type) => {
+                const thresholds = {
+                    depression: { normal: 9, mild: 13, moderate: 20, severe: 27 },
+                    anxiety: { normal: 7, mild: 9, moderate: 14, severe: 19 },
+                    stress: { normal: 14, mild: 18, moderate: 25, severe: 33 }
+                };
+                
+                const threshold = thresholds[type];
+                if (score <= threshold.normal) return 'Normal';
+                if (score <= threshold.mild) return 'Mild';
+                if (score <= threshold.moderate) return 'Moderate';
+                if (score <= threshold.severe) return 'Severe';
+                return 'Extremely Severe';
+            };
+            
+            const getCategoryColor = (category) => {
+                switch(category) {
+                    case 'Normal': return '#28a745';
+                    case 'Mild': return '#ffc107';
+                    case 'Moderate': return '#fd7e14';
+                    case 'Severe': return '#dc3545';
+                    case 'Extremely Severe': return '#6f1e51';
+                    default: return '#6c757d';
+                }
+            };
+            
+            // Update category displays
+            const depCategory = getScoreCategory(depressionScore, 'depression');
+            const anxCategory = getScoreCategory(anxietyScore, 'anxiety');
+            const stressCategory = getScoreCategory(stressScore, 'stress');
+            
+            document.getElementById('depressionCategory').innerHTML = `<span style="color: ${getCategoryColor(depCategory)}">${depCategory}</span>`;
+            document.getElementById('anxietyCategory').innerHTML = `<span style="color: ${getCategoryColor(anxCategory)}">${anxCategory}</span>`;
+            document.getElementById('stressCategory').innerHTML = `<span style="color: ${getCategoryColor(stressCategory)}">${stressCategory}</span>`;
+            
+            // Update score details display
+            const scoreDetails = document.getElementById('scoreDetails');
+            scoreDetails.innerHTML = `
+                <div style="text-align: center; padding: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="font-weight: bold; color: ${getCategoryColor(depCategory)};">${depressionScore}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Depression</div>
+                    <div style="font-size: 0.7rem; font-weight: bold; color: ${getCategoryColor(depCategory)};">${depCategory}</div>
+                </div>
+                <div style="text-align: center; padding: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="font-weight: bold; color: ${getCategoryColor(anxCategory)};">${anxietyScore}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Anxiety</div>
+                    <div style="font-size: 0.7rem; font-weight: bold; color: ${getCategoryColor(anxCategory)};">${anxCategory}</div>
+                </div>
+                <div style="text-align: center; padding: 8px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                    <div style="font-weight: bold; color: ${getCategoryColor(stressCategory)};">${stressScore}</div>
+                    <div style="font-size: 0.8rem; color: #666;">Stress</div>
+                    <div style="font-size: 0.7rem; font-weight: bold; color: ${getCategoryColor(stressCategory)};">${stressCategory}</div>
+                </div>
+            `;
+        }
+        
+        function toggleStatus(type) {
+            if (type === 'login') {
+                tempDayStatus.hasLogin = !tempDayStatus.hasLogin;
+            } else if (type === 'quiz') {
+                tempDayStatus.hasQuiz = !tempDayStatus.hasQuiz;
+            } else if (type === 'game') {
+                tempDayStatus.hasGame = !tempDayStatus.hasGame;
+            }
+            updateToggleDisplay();
+        }
+        
+        function updateToggleDisplay() {
+            const loginToggle = document.getElementById('loginToggle');
+            const quizToggle = document.getElementById('quizToggle');
+            const gameToggle = document.getElementById('gameToggle');
+            
+            if (tempDayStatus.hasLogin) {
+                loginToggle.classList.add('active');
+            } else {
+                loginToggle.classList.remove('active');
+            }
+            
+            if (tempDayStatus.hasQuiz) {
+                quizToggle.classList.add('active');
+            } else {
+                quizToggle.classList.remove('active');
+            }
+            
+            if (tempDayStatus.hasGame) {
+                gameToggle.classList.add('active');
+            } else {
+                gameToggle.classList.remove('active');
+            }
+        }
+        
+        async function saveDayChanges() {
+            if (!currentUser || !currentEditingDay) {
+                alert('❌ Error: Missing required data');
+                return;
+            }
+            
+            try {
+                console.log('💾 Saving day changes:', {
+                    user: currentUser.id,
+                    day: currentEditingDay,
+                    status: tempDayStatus,
+                    finalScore: tempFinalScore
+                });
+                
+                console.log('🔧 Current tempFinalScore before save:', tempFinalScore);
+                console.log('🔧 Input values before save:', {
+                    depression: document.getElementById('depressionScore').value,
+                    anxiety: document.getElementById('anxietyScore').value,
+                    stress: document.getElementById('stressScore').value
+                });
+                
+                // FORCE UPDATE tempFinalScore from current input values before saving
+                const currentDepressionScore = parseInt(document.getElementById('depressionScore').value) || 0;
+                const currentAnxietyScore = parseInt(document.getElementById('anxietyScore').value) || 0;
+                const currentStressScore = parseInt(document.getElementById('stressScore').value) || 0;
+                
+                tempFinalScore = {
+                    depression: currentDepressionScore,
+                    anxiety: currentAnxietyScore,
+                    stress: currentStressScore
+                };
+                
+                console.log('🔧 Final tempFinalScore after force update:', tempFinalScore);
+                
+                const targetMonth = selectedMonth || getCurrentMonth();
+                const docId = `${currentUser.id}_${targetMonth}`;
+                const docRef = db.collection('userDailyTracker').doc(docId);
+                
+                // Get current document
+                const doc = await docRef.get();
+                
+                // Prepare updated day status with finalScore
+                const updatedDayStatus = {
+                    ...tempDayStatus,
+                    finalScore: tempFinalScore
+                };
+                
+                if (!doc.exists) {
+                    // Document doesn't exist - create new tracker with this day's data
+                    console.log('📄 Creating new tracker document for month:', targetMonth);
+                    
+                    const [year, month] = targetMonth.split('-').map(Number);
+                    const daysInMonth = getDaysInMonth(year, month);
+                    
+                    // Initialize empty days object
+                    const days = {};
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const dayStr = day.toString().padStart(2, '0');
+                        days[dayStr] = {
+                            hasLogin: false,
+                            hasQuiz: false,
+                            hasGame: false,
+                            finalScore: { depression: 0, anxiety: 0, stress: 0 }
+                        };
+                    }
+                    
+                    // Set the specific day we're editing
+                    days[currentEditingDay] = updatedDayStatus;
+                    
+                    const monthlyData = {
+                        userId: currentUser.id,
+                        month: targetMonth,
+                        days: days,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+                    
+                    await docRef.set(monthlyData);
+                    
+                } else {
+                    // Document exists - update the specific day
+                    const trackerData = doc.data();
+                    
+                    // Update specific day
+                    const updatedDays = {
+                        ...trackerData.days,
+                        [currentEditingDay]: updatedDayStatus
+                    };
+                    
+                    // Save to Firestore
+                    await docRef.update({
+                        days: updatedDays,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                
+                console.log('✅ Day changes saved successfully');
+                console.log('✅ Saved finalScore data:', updatedDayStatus.finalScore);
+                
+                // Refresh data and UI
+                await loadTrackers();
+                await loadUserTrackerForMonth(currentUser.id, targetMonth);
+                updateStats();
+                
+                // Update user grid to show new points
+                displayUsers();
+                
+                // Close editor
+                closeDayEditor();
+                
+                // Show success feedback
+                alert('✅ Status hari berhasil diupdate!');
+                
+            } catch (error) {
+                console.error('❌ Error saving day changes:', error);
+                alert(`❌ Error: ${error.message}`);
+            }
+        }
+        
+        function closeDayEditor() {
+            document.getElementById('dayEditor').style.display = 'none';
+            currentEditingDay = null;
+            currentEditingData = null;
+            tempDayStatus = { hasLogin: false, hasQuiz: false, hasGame: false };
+        }
+
+        // Modal close functionality for day editor
+        document.addEventListener('DOMContentLoaded', function() {
+            const dayEditor = document.getElementById('dayEditor');
+            const dayEditorClose = document.querySelector('.day-editor-close');
+            
+            if (dayEditorClose) {
+                dayEditorClose.onclick = function() {
+                    closeDayEditor();
+                }
+            }
+            
+            window.onclick = function(event) {
+                if (event.target === dayEditor) {
+                    closeDayEditor();
+                }
+            }
+        });
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUsers();
+        });
+    </script>
+</body>
+</html>

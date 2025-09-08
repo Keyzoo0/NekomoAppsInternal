@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // TEMPORARY TESTING RULES - DO NOT USE IN PRODUCTION
+    // Allow read access for admin monitoring during development
+    
+    // Users collection - allow read for admin monitoring
+    match /users/{userId} {
+      allow read: if true;  // TESTING ONLY - allows admin panel to read all users
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // User daily tracker - allow read/write for admin monitoring and user access
+    match /userDailyTracker/{document} {
+      allow read, write: if true;  // TESTING ONLY - allows admin panel full access
+    }
+  }
+}

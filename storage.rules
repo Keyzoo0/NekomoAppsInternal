@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Firebase Storage Rules for Nekomo Web
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow authenticated users to read dashboard assets
+    match /AssetsDashboard/{fileName} {
+      allow read: if request.auth != null;
+    }
+    
+    // Temporary public read for all AssetsGame files (for debugging)
+    match /AssetsGame/{fileName} {
+      allow read: if true; // Public access for debugging
+    }
+    
+    // Default rule - deny all other access
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
