@@ -7,6 +7,7 @@ export const Register = () => {
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   
   const { register } = useAuth();
@@ -22,9 +23,18 @@ export const Register = () => {
 
     try {
       setError('');
+      setSuccess('');
       setLoading(true);
       await register(email, password, nickname);
-      navigate('/dashboard');
+      
+      // Show success message
+      setSuccess('Registrasi berhasil! Silakan login dengan akun baru Anda.');
+      
+      // Redirect to login after 2 seconds
+      setTimeout(() => {
+        navigate('/login');
+      }, 2000);
+      
     } catch (error) {
       setError('Gagal membuat akun. Silakan coba lagi.');
       console.error(error);
@@ -103,6 +113,12 @@ export const Register = () => {
             {error && (
               <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4 text-center">
                 <span className="text-red-700 font-semibold">😿 {error}</span>
+              </div>
+            )}
+
+            {success && (
+              <div className="bg-green-50 border-2 border-green-200 rounded-xl p-4 text-center">
+                <span className="text-green-700 font-semibold">✅ {success}</span>
               </div>
             )}
 

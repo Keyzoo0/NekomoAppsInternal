@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '../contexts/AuthContext';
 import { useDailyTracker } from '../hooks/useDailyTracker';
 import type { MonthlyPointSummary } from '../types/dailyTracker';
 
 export const PointsDisplay: React.FC = () => {
+  const { userData } = useAuth();
   const { 
     getTodayPoints, 
     getMonthlyPointSummary, 
@@ -10,39 +12,32 @@ export const PointsDisplay: React.FC = () => {
     loading 
   } = useDailyTracker();
   
-  const [showAllTime, setShowAllTime] = useState(false);
   const [allTimeData, setAllTimeData] = useState<MonthlyPointSummary | null>(null);
   const [allTimeLoading, setAllTimeLoading] = useState(false);
 
   const todayPoints = getTodayPoints();
   const monthlyPoints = getMonthlyPointSummary();
 
-  // Debug logging untuk melihat data
+  // Load all-time data on mount
   useEffect(() => {
-    console.log('🎯 PointsDisplay mounted');
-    console.log('🎯 Today points:', todayPoints);
-    console.log('🎯 Monthly points:', monthlyPoints);
-    console.log('🎯 Loading state:', loading);
-  }, [todayPoints, monthlyPoints, loading]);
-
-  const handleToggleAllTime = async () => {
-    console.log('🔄 Toggle All Time clicked, current state:', showAllTime);
-    
-    if (!showAllTime) {
-      console.log('🔍 Starting getAllTimePointSummary...');
-      setAllTimeLoading(true);
-      try {
-        const data = await getAllTimePointSummary();
-        console.log('✅ getAllTimePointSummary completed:', data);
-        setAllTimeData(data);
-      } catch (error) {
-        console.error('❌ Error fetching all-time data:', error);
-      } finally {
-        setAllTimeLoading(false);
+    const loadAllTimeData = async () => {
+      if (userData && !loading) {
+        console.log('🔍 Loading all-time data...');
+        setAllTimeLoading(true);
+        try {
+          const data = await getAllTimePointSummary();
+          console.log('✅ All-time data loaded:', data);
+          setAllTimeData(data);
+        } catch (error) {
+          console.error('❌ Error loading all-time data:', error);
+        } finally {
+          setAllTimeLoading(false);
+        }
       }
-    }
-    setShowAllTime(!showAllTime);
-  };
+    };
+
+    loadAllTimeData();
+  }, [userData, loading, getAllTimePointSummary]);
 
   if (loading) {
     return (
@@ -63,23 +58,11 @@ export const PointsDisplay: React.FC = () => {
   return (
     <div className="bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl p-6 border-2 border-amber-200 shadow-lg">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-center mb-6">
         <div className="flex items-center gap-2">
           <span className="text-2xl">🏆</span>
-          <h3 className="text-xl font-bold text-amber-900 font-cat">Nekomo Points</h3>
+          <h3 className="text-xl font-bold text-amber-900 font-cat">Nekomo Points System</h3>
         </div>
-        <button
-          onClick={handleToggleAllTime}
-          className="text-sm bg-gradient-to-r from-amber-500 to-orange-500 text-white px-3 py-1 rounded-lg hover:from-amber-600 hover:to-orange-600 transition-all duration-200 font-medium"
-          disabled={allTimeLoading}
-        >
-          {allTimeLoading ? (
-            <span className="flex items-center gap-2">
-              <div className="w-3 h-3 animate-spin border border-white border-t-transparent rounded-full"></div>
-              Loading...
-            </span>
-          ) : showAllTime ? 'Bulan Ini' : 'Semua Waktu'}
-        </button>
       </div>
 
       {/* Today's Points */}
@@ -124,58 +107,102 @@ export const PointsDisplay: React.FC = () => {
         </div>
       </div>
 
-      {/* Monthly or All-Time Summary */}
-      <div>
-        <h4 className="text-sm font-semibold text-amber-800 mb-3">
-          {showAllTime ? 'Ringkasan Semua Waktu' : 'Ringkasan Bulan Ini'}
-        </h4>
-        
-        {(() => {
-          const data = showAllTime ? allTimeData : monthlyPoints;
-          if (!data) return null;
+      {/* Monthly Summary */}
+      <div className="mb-6">
+        <h4 className="text-sm font-semibold text-amber-800 mb-3">Ringkasan Bulan Ini</h4>
+        <div className="bg-white rounded-xl p-4 border border-amber-200">
+          <div className="grid grid-cols-2 gap-4 mb-4">
+            <div className="text-center">
+              <div className="text-3xl font-bold text-amber-700">{monthlyPoints.totalPoints.toLocaleString()}</div>
+              <div className="text-sm text-amber-600 font-medium">Total Poin</div>
+            </div>
+            <div className="text-center">
+              <div className="text-3xl font-bold text-orange-600">{monthlyPoints.achievementRate}%</div>
+              <div className="text-sm text-orange-500 font-medium">Achievement Rate</div>
+            </div>
+          </div>
 
-          return (
-            <div className="bg-white rounded-xl p-4 border border-amber-200">
-              {/* Main Stats */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-amber-700">{data.totalPoints.toLocaleString()}</div>
-                  <div className="text-sm text-amber-600 font-medium">Total Poin</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-orange-600">{data.achievementRate}%</div>
-                  <div className="text-sm text-orange-500 font-medium">Achievement Rate</div>
-                </div>
-              </div>
+          <div className="grid grid-cols-3 gap-3 mb-4">
+            <div className="text-center p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+              <div className="text-xl font-bold text-green-700">{monthlyPoints.loginDays}</div>
+              <div className="text-xs text-green-600 font-medium">Login Hari</div>
+            </div>
+            <div className="text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+              <div className="text-xl font-bold text-blue-700">{monthlyPoints.quizDays}</div>
+              <div className="text-xs text-blue-600 font-medium">Quiz Hari</div>
+            </div>
+            <div className="text-center p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+              <div className="text-xl font-bold text-purple-700">{monthlyPoints.gameDays}</div>
+              <div className="text-xs text-purple-600 font-medium">Game Hari</div>
+            </div>
+          </div>
 
-              {/* Activity Breakdown */}
-              <div className="grid grid-cols-3 gap-3 mb-4">
-                <div className="text-center p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
-                  <div className="text-xl font-bold text-green-700">{data.loginDays}</div>
-                  <div className="text-xs text-green-600 font-medium">Login Hari</div>
-                </div>
-                <div className="text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
-                  <div className="text-xl font-bold text-blue-700">{data.quizDays}</div>
-                  <div className="text-xs text-blue-600 font-medium">Quiz Hari</div>
-                </div>
-                <div className="text-center p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200">
-                  <div className="text-xl font-bold text-purple-700">{data.gameDays}</div>
-                  <div className="text-xs text-purple-600 font-medium">Game Hari</div>
-                </div>
-              </div>
+          <div className="text-center text-sm text-gray-600">
+            <div className="mb-1">
+              <span className="font-medium">Rata-rata per hari:</span> {monthlyPoints.averagePerDay} poin
+            </div>
+          </div>
+        </div>
+      </div>
 
-              {/* Additional Stats */}
-              <div className="text-center text-sm text-gray-600">
-                <div className="mb-1">
-                  <span className="font-medium">Rata-rata per hari:</span> {data.averagePerDay} poin
-                </div>
-                <div>
-                  <span className="font-medium">Maksimal poin:</span> {data.maxPossiblePoints.toLocaleString()} poin
-                </div>
+      {/* All-Time Summary */}
+      <div className="mb-6">
+        <h4 className="text-sm font-semibold text-amber-800 mb-3">Ringkasan Semua Waktu</h4>
+        {allTimeLoading ? (
+          <div className="bg-white rounded-xl p-4 border border-amber-200">
+            <div className="animate-pulse">
+              <div className="h-4 bg-amber-200 rounded mb-2"></div>
+              <div className="h-8 bg-amber-300 rounded mb-4"></div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="h-12 bg-amber-200 rounded"></div>
+                <div className="h-12 bg-orange-200 rounded"></div>
+                <div className="h-12 bg-yellow-200 rounded"></div>
               </div>
             </div>
-          );
-        })()}
+          </div>
+        ) : allTimeData ? (
+          <div className="bg-white rounded-xl p-4 border border-amber-200">
+            <div className="grid grid-cols-2 gap-4 mb-4">
+              <div className="text-center">
+                <div className="text-3xl font-bold text-amber-700">{allTimeData.totalPoints.toLocaleString()}</div>
+                <div className="text-sm text-amber-600 font-medium">Total Poin</div>
+              </div>
+              <div className="text-center">
+                <div className="text-3xl font-bold text-orange-600">{allTimeData.achievementRate}%</div>
+                <div className="text-sm text-orange-500 font-medium">Achievement Rate</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              <div className="text-center p-3 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+                <div className="text-xl font-bold text-green-700">{allTimeData.loginDays}</div>
+                <div className="text-xs text-green-600 font-medium">Login Hari</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                <div className="text-xl font-bold text-blue-700">{allTimeData.quizDays}</div>
+                <div className="text-xs text-blue-600 font-medium">Quiz Hari</div>
+              </div>
+              <div className="text-center p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-200">
+                <div className="text-xl font-bold text-purple-700">{allTimeData.gameDays}</div>
+                <div className="text-xs text-purple-600 font-medium">Game Hari</div>
+              </div>
+            </div>
+
+            <div className="text-center text-sm text-gray-600">
+              <div className="mb-1">
+                <span className="font-medium">Rata-rata per hari:</span> {allTimeData.averagePerDay} poin
+              </div>
+              <div>
+                <span className="font-medium">Total hari aktif:</span> {allTimeData.maxPossiblePoints / 160} hari
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white rounded-xl p-4 border border-amber-200 text-center text-gray-500">
+            <div className="text-4xl mb-2">📊</div>
+            <div>Tidak ada data historis</div>
+          </div>
+        )}
       </div>
 
       {/* Point System Info */}

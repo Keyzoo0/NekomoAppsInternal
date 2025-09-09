@@ -107,7 +107,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
         
         <div 
           className={`
-            px-4 py-3 rounded-2xl relative shadow-sm
+            px-3 py-2 md:px-4 md:py-3 rounded-2xl relative shadow-sm
             ${isUser 
               ? 'bg-gradient-to-br from-amber-500 to-orange-500 text-white rounded-br-md ml-auto' 
               : 'bg-gradient-to-br from-amber-100 to-orange-100 text-amber-900 border border-amber-200 rounded-bl-md'
@@ -197,7 +197,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
           )}
           
           {/* Timestamp and edited indicator */}
-          <div className={`text-xs mt-2 ${isUser ? 'text-white/70' : 'text-amber-600'}`}>
+          <div className={`text-xs mt-1 md:mt-2 ${isUser ? 'text-white/70' : 'text-amber-600'}`}>
             {timestamp}
             {isEdited && editedAt && (
               <span className="ml-2 italic">

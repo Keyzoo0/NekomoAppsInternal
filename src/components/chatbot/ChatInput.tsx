@@ -74,7 +74,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
   const canSend = message.trim() && !isLoading && cooldownTime === 0;
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-3 items-end">
+    <form onSubmit={handleSubmit} className="flex gap-3 items-center">
       <div className="flex-1 relative">
         <textarea
           ref={textareaRef}
@@ -99,22 +99,27 @@ export const ChatInput: React.FC<ChatInputProps> = ({
         type="submit"
         disabled={!canSend}
         className={`
-          p-3 rounded-2xl transition-all duration-200 flex items-center justify-center min-w-[48px] h-[48px] font-medium
+          p-3 rounded-2xl transition-all duration-300 ease-out flex items-center justify-center min-w-[48px] h-[48px] font-medium relative overflow-hidden group
           ${canSend
-            ? 'bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg hover:shadow-xl transform hover:scale-105 border-2 border-amber-400'
+            ? 'bg-gradient-to-br from-orange-400 via-orange-500 to-orange-600 hover:from-orange-500 hover:via-orange-600 hover:to-orange-700 text-white shadow-lg hover:shadow-2xl hover:shadow-orange-500/50 transform hover:scale-110 active:scale-95 border-2 border-orange-300/50 hover:border-orange-200'
             : 'bg-gray-200 text-gray-400 cursor-not-allowed border-2 border-gray-300'
           }
         `}
         title={cooldownTime > 0 ? `Tunggu ${cooldownTime}s` : 'Kirim pesan (Enter)'}
       >
+        {/* Gradient overlay for extra glow effect */}
+        {canSend && (
+          <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+        )}
+        
         {isLoading ? (
-          <svg className="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 animate-spin text-white relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         ) : cooldownTime > 0 ? (
-          <span className="text-sm font-mono">{cooldownTime}</span>
+          <span className="text-sm font-mono text-white relative z-10">{cooldownTime}</span>
         ) : (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 transform rotate-90 text-white relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
           </svg>
         )}

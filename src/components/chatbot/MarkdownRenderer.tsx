@@ -42,7 +42,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content, isU
 
   return (
     <div 
-      className={`prose prose-sm max-w-none ${isUser ? 'prose-invert' : 'prose-amber'}`}
+      className={`prose prose-sm md:prose-base max-w-none ${isUser ? 'prose-invert' : 'prose-amber'} text-sm md:text-base`}
       dangerouslySetInnerHTML={{ __html: processedContent }}
     />
   );

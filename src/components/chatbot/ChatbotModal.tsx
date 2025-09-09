@@ -3,6 +3,7 @@ import type { ChatMessage } from '../../types/chatbot';
 import { ChatBubble } from './ChatBubble';
 import { ChatInput } from './ChatInput';
 import { ToastProvider, useToast } from './ToastNotification';
+import { sendMessageToGemini } from '../../services/chatService';
 
 interface ChatbotModalProps {
   isOpen: boolean;
@@ -110,20 +111,13 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
     
     setMessages(prev => [...prev, loadingMessage]);
 
-    // Simulate AI response untuk demo
-    setTimeout(() => {
-      const responses = [
-        "Meow~ 🐱 Berdasarkan yang kamu edit, saya mengerti maksudmu sekarang!",
-        "😸 Oh begitu! Terima kasih sudah memperjelas, sekarang saya paham!",
-        "🐾 Ah iya, dengan penjelasan yang baru ini saya jadi lebih mengerti!",
-        "😺 Wah, edit yang bagus! Sekarang percakapan kita jadi lebih jelas!"
-      ];
-      
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+    try {
+      // Call Gemini API with current message state
+      const aiResponse = await sendMessageToGemini(messages);
       
       const newAIMessage: ChatMessage = {
         id: (Date.now() + Math.random()).toString(),
-        content: randomResponse,
+        content: aiResponse,
         isUser: false,
         timestamp: new Date().toLocaleTimeString()
       };
@@ -134,7 +128,23 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
       ));
       
       showToast("Respons kucing diperbarui! 🐾", 'success', 2000);
-    }, 1000 + Math.random() * 1500);
+    } catch (error: any) {
+      console.error('Error regenerating message:', error);
+      
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + Math.random()).toString(),
+        content: error.message || 'Ada yang salah dengan kucing~ 😿 Coba lagi ya!',
+        isUser: false,
+        timestamp: new Date().toLocaleTimeString()
+      };
+
+      // Replace loading message dengan error message
+      setMessages(prev => prev.map(msg => 
+        msg.id === "temp-loading" ? errorMessage : msg
+      ));
+      
+      showToast('Gagal memperbarui respons 😿', 'error', 3000);
+    }
   };
 
   const handleSendMessage = async (content: string) => {
@@ -149,28 +159,33 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
     setMessages(updatedMessages);
     setIsLoading(true);
 
-    // Simulate AI response untuk demo
-    setTimeout(() => {
-      const responses = [
-        "Meow~ 🐱 Saya mengerti perasaan Anda. Bagaimana kabar hari ini?",
-        "😺 Terima kasih sudah berbagi! Apakah ada hal lain yang ingin Anda ceritakan?",
-        "🐾 Saya di sini untuk mendengarkan. Ceritakan lebih banyak tentang yang Anda rasakan.",
-        "😸 Itu terdengar menarik! Mari kita eksplorasi lebih dalam lagi.",
-        "🐱 Saya bangga dengan kemajuan Anda! Terus semangat ya!"
-      ];
-      
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+    try {
+      // Call Gemini API
+      const aiResponse = await sendMessageToGemini(updatedMessages);
       
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: randomResponse,
+        content: aiResponse,
         isUser: false,
         timestamp: new Date().toLocaleTimeString()
       };
 
       setMessages(prev => [...prev, aiMessage]);
+    } catch (error: any) {
+      console.error('Error sending message:', error);
+      
+      const errorMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        content: error.message || 'Ada yang salah dengan kucing~ 😿 Coba lagi ya!',
+        isUser: false,
+        timestamp: new Date().toLocaleTimeString()
+      };
+
+      setMessages(prev => [...prev, errorMessage]);
+      showToast('Gagal mengirim pesan 😿', 'error', 3000);
+    } finally {
       setIsLoading(false);
-    }, 1000 + Math.random() * 2000);
+    }
   };
 
   if (!isOpen) return null;
@@ -179,15 +194,15 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full h-[600px] md:h-[700px] flex flex-col border-4 border-amber-300">
         {/* Header dengan tema brown-orange-yellow */}
-        <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-6 rounded-t-3xl flex-shrink-0">
+        <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-4 md:p-6 rounded-t-3xl flex-shrink-0">
           <div className="flex justify-between items-center">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-amber-300/30 to-orange-300/30 rounded-full flex items-center justify-center border-2 border-amber-200/50">
-                <span className="text-2xl">🐱</span>
+            <div className="flex items-center gap-2 md:gap-3">
+              <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-300/30 to-orange-300/30 rounded-full flex items-center justify-center border-2 border-amber-200/50">
+                <span className="text-xl md:text-2xl">🐱</span>
               </div>
               <div>
-                <h2 className="text-2xl font-bold font-cat mb-1">💬 Chat dengan Nekomo</h2>
-                <p className="text-amber-100 text-sm">Asisten AI kucing untuk kesehatan mental Anda 🐾</p>
+                <h2 className="text-xl md:text-2xl font-bold font-cat mb-1 md:mb-1">Nekomo ChatBot</h2>
+                <p className="text-amber-100 text-sm hidden md:block">Asisten AI kucing untuk kesehatan mental Anda 🐾</p>
               </div>
             </div>
             <button
@@ -235,7 +250,7 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
         </div>
 
         {/* Input Area dengan tema */}
-        <div className="flex-shrink-0 p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-t border-amber-200 rounded-b-3xl">
+        <div className="flex-shrink-0 p-3 md:p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-t border-amber-200 rounded-b-3xl">
           <ChatInput 
             onSendMessage={handleSendMessage}
             isLoading={isLoading}

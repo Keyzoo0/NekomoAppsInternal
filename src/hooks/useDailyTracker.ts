@@ -470,7 +470,7 @@ export const useDailyTracker = (): DailyTrackerHook => {
     };
   }, [currentMonthData, calculateDayPoints]);
 
-  // Get all time point summary (analyze all previous months)
+  // Get all time point summary (scan actual documents first, then calculate)
   const getAllTimePointSummary = useCallback(async (): Promise<MonthlyPointSummary> => {
     if (!userData) {
       return {
@@ -485,21 +485,16 @@ export const useDailyTracker = (): DailyTrackerHook => {
     }
 
     try {
-      let totalPoints = 0;
-      let loginDays = 0;
-      let quizDays = 0;
-      let gameDays = 0;
-      let totalDays = 0;
-
-      // Get current date to determine how many months to check
+      console.log('🔍 getAllTimePointSummary: Starting document scan for user:', userData.uid);
+      
+      // Step 1: Scan for existing documents instead of assuming 12 months exist
+      const existingDocuments: string[] = [];
       const currentDate = new Date();
       const currentYear = currentDate.getFullYear();
       const currentMonth = currentDate.getMonth() + 1;
 
-      console.log('🔍 getAllTimePointSummary: Starting analysis for user:', userData.uid);
-
-      // Check last 12 months including current month
-      for (let i = 0; i < 12; i++) {
+      // Check up to 24 months back to ensure we catch all historical data
+      for (let i = 0; i < 24; i++) {
         let targetMonth = currentMonth - i;
         let targetYear = currentYear;
 
@@ -513,17 +508,42 @@ export const useDailyTracker = (): DailyTrackerHook => {
         const docId = `${userData.uid}_${monthKey}`;
         
         try {
-          console.log(`🔍 Checking month: ${monthKey} (docId: ${docId})`);
+          const docRef = doc(db, 'userDailyTracker', docId);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+            const rawData = docSnap.data() as any;
+            // Only include documents that actually have day data
+            if (rawData.days && Object.keys(rawData.days).length > 0) {
+              existingDocuments.push(monthKey);
+              console.log(`✅ Found valid tracker for ${monthKey} with ${Object.keys(rawData.days).length} days`);
+            }
+          }
+        } catch (error) {
+          console.error(`Error checking document for ${monthKey}:`, error);
+        }
+      }
+
+      console.log(`📋 Found ${existingDocuments.length} existing tracker documents:`, existingDocuments);
+
+      // Step 2: Calculate points only for existing documents
+      let totalPoints = 0;
+      let loginDays = 0;
+      let quizDays = 0;
+      let gameDays = 0;
+      let totalDays = 0;
+
+      for (const monthKey of existingDocuments) {
+        const docId = `${userData.uid}_${monthKey}`;
+        
+        try {
+          console.log(`📊 Processing ${monthKey}...`);
           
           const docRef = doc(db, 'userDailyTracker', docId);
           const docSnap = await getDoc(docRef);
 
           if (docSnap.exists()) {
             const rawData = docSnap.data() as any;
-            console.log(`✅ Found tracker for ${monthKey}:`, {
-              hasDays: !!rawData.days,
-              dayCount: rawData.days ? Object.keys(rawData.days).length : 0
-            });
             
             if (rawData.days) {
               const monthDays = Object.values(rawData.days) as any[];
@@ -566,26 +586,26 @@ export const useDailyTracker = (): DailyTrackerHook => {
               });
               
               console.log(`📊 ${monthKey} summary:`, {
+                days: monthDays.length,
                 loginDays: monthLoginDays,
                 quizDays: monthQuizDays,
                 gameDays: monthGameDays,
                 totalPoints: monthPoints
               });
             }
-          } else {
-            console.log(`❌ No tracker found for ${monthKey}`);
           }
         } catch (error) {
-          console.error(`Error fetching data for ${monthKey}:`, error);
+          console.error(`Error processing data for ${monthKey}:`, error);
         }
       }
 
-      console.log('🏆 Final getAllTime summary:', {
+      console.log('🏆 Final cross-month getAllTime summary:', {
+        existingDocuments: existingDocuments.length,
+        totalDays,
         totalPoints,
         loginDays,
         quizDays,
-        gameDays,
-        totalDays
+        gameDays
       });
 
       const maxPossiblePoints = totalDays * 160;

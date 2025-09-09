@@ -1,14 +1,18 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), viteSingleFile()],
   
   // SPA fallback for client-side routing
   build: {
     rollupOptions: {
       // Ensure all routes fallback to index.html
+      output: {
+        inlineDynamicImports: true,
+      }
     },
     // Remove console logs in production
     // minify: 'terser'

@@ -19,12 +19,16 @@ export const Dashboard = () => {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showChatbot, setShowChatbot] = useState(false);
   const [showPoints, setShowPoints] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   
   // Custom hooks
   const { assets, loading, progress, errors, retry, isAllLoaded } = useDashboardAssets();
   const { hasCompletedToday, loading: quizLoading, refreshStatus } = useQuizStatus();
   const { hasCompletedToday: hasCompletedGameToday, loading: gameLoading, refreshStatus: refreshGameStatus } = useGameStatus();
-  const { getTodayStatus, updateLoginStatus } = useDailyTracker();
+  const { getTodayStatus, updateLoginStatus, getAllTimePointSummary } = useDailyTracker();
+  
+  // All-time points state
+  const [allTimePoints, setAllTimePoints] = useState<number | null>(null);
   
   // Cat interaction hook
   const {
@@ -64,6 +68,16 @@ export const Dashboard = () => {
     setShowLogoutConfirm(false);
   };
 
+  // Track screen size for mobile detection
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // Track login and refresh quiz status when component mounts
   useEffect(() => {
     const trackLoginAndRefreshStatus = async () => {
@@ -73,11 +87,20 @@ export const Dashboard = () => {
         
         // Update login status in tracker
         await updateLoginStatus(today);
+        
+        // Load all-time points
+        try {
+          const allTimeData = await getAllTimePointSummary();
+          setAllTimePoints(allTimeData.totalPoints);
+        } catch (error) {
+          console.error('Error loading all-time points:', error);
+          setAllTimePoints(0);
+        }
       }
     };
 
     trackLoginAndRefreshStatus();
-  }, [userData, updateLoginStatus]);
+  }, [userData, updateLoginStatus, getAllTimePointSummary]);
 
   // Setup periodic refresh and focus listeners
   useEffect(() => {
@@ -146,16 +169,44 @@ export const Dashboard = () => {
   return (
     <>
       <div 
-        className="relative bg-cover bg-center bg-no-repeat overflow-hidden -mt-16 pt-16 md:mt-0 md:pt-0"
+        className="relative bg-cover bg-no-repeat overflow-hidden"
         style={{
           backgroundImage: assets.backgroundUrl ? `url(${assets.backgroundUrl})` : 'linear-gradient(to bottom right, rgb(254 240 238), rgb(252 231 243), rgb(243 232 255))',
+          backgroundPosition: isMobile ? 'center bottom' : 'center center',
+          position: 'fixed',
+          top: 0,
+          left: 0,
           height: '100vh',
-          width: '100vw'
+          width: '100vw',
+          zIndex: -1
         }}
       >
-        <div className="relative h-full w-full">
+        </div>
+      <div className="relative min-h-screen w-full" style={{ zIndex: 1 }}>
+        <div className="relative h-full w-full pt-4">
         {/* Login Calendar Button - Top Left */}
         <LoginCalendar />
+        
+        {/* Total All-Time Points Display - Top Center */}
+        <div 
+          onClick={() => {
+            console.log('🏆 Points display clicked!');
+            setShowPoints(true);
+          }}
+          className="absolute top-4 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-yellow-400 via-amber-500 to-orange-500 text-white px-6 py-3 rounded-full shadow-2xl cursor-pointer transition-all duration-300 hover:scale-105 hover:shadow-3xl z-10 border-2 border-white"
+        >
+          <div className="flex items-center gap-3">
+            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+            <div className="text-center">
+              <div className="text-lg font-bold">
+                {allTimePoints !== null ? allTimePoints.toLocaleString() : 'Loading...'}
+              </div>
+              <div className="text-xs opacity-90">Total Points</div>
+            </div>
+          </div>
+        </div>
         
         {/* Top buttons - Larger size */}
         <button
@@ -210,53 +261,37 @@ export const Dashboard = () => {
           </div>
         </button>
 
-        {/* Game Button - Bottom Left with game console icon */}
+        {/* Game Button - Bottom Left with responsive text */}
         <button
           onClick={() => navigate('/game')}
-          className="absolute bottom-4 left-4 md:bottom-6 md:left-6 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white p-3 md:p-4 lg:p-5 rounded-full transition-all duration-200 shadow-lg z-10 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-purple-300"
+          className="fixed bottom-6 left-6 bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white p-4 rounded-full transition-all duration-200 shadow-lg z-20 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-purple-300"
           title={hasCompletedGameToday ? "Game Pernafasan - Sudah dimainkan hari ini" : "Game Pernafasan - Belum dimainkan hari ini"}
         >
-          <div className="relative">
-            {/* Game Console Icon */}
-            <svg className="w-6 h-6 md:w-7 md:h-7 lg:w-8 lg:h-8" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 11-2 0 1 1 0 012 0zm-3 3a1 1 0 11-2 0 1 1 0 012 0zm-3-3a1 1 0 11-2 0 1 1 0 012 0zm3-3a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
-            </svg>
-            {/* Alert indicator when game not completed today */}
-            {!hasCompletedGameToday && !gameLoading && (
-              <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-bounce">
-                !
-              </div>
-            )}
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              {/* Game Console Icon */}
+              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm1 2a1 1 0 000 2h6a1 1 0 100-2H7zm6 7a1 1 0 11-2 0 1 1 0 012 0zm-3 3a1 1 0 11-2 0 1 1 0 012 0zm-3-3a1 1 0 11-2 0 1 1 0 012 0zm3-3a1 1 0 11-2 0 1 1 0 012 0z" clipRule="evenodd" />
+              </svg>
+              {/* Alert indicator when game not completed today */}
+              {!hasCompletedGameToday && !gameLoading && (
+                <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-bounce">
+                  !
+                </div>
+              )}
+            </div>
+            <span className="hidden md:inline font-bold">Game</span>
           </div>
         </button>
 
-        {/* Main content container - Push cat even lower on desktop */}
-        <div className="h-full w-full flex flex-col items-center justify-end pb-0 sm:pb-2 md:pb-0 lg:pb-0 px-2 md:px-4">
-          <div className="flex flex-col items-center justify-end relative w-full md:absolute md:bottom-0 md:left-1/2 md:transform md:-translate-x-1/2 md:translate-y-16 lg:translate-y-20" style={{ marginTop: '-50px' }}>
+        {/* Cat and Bubble Container - Fixed to bottom center above chat button */}
+        <div className="fixed bottom-4 md:bottom-[-76px] left-1/2 transform -translate-x-1/2 z-10">
+          <div className="relative">
 
-            {/* Speech Bubble positioned close to cat center-top with brown-orange-yellow theme */}
-            {showBubble && (
-              <div className="mb-8 md:mb-12 max-w-xs md:max-w-md mx-auto relative z-20">
-                <div className="relative bg-gradient-to-br from-amber-50/95 to-orange-50/95 backdrop-blur-sm rounded-3xl shadow-2xl p-4 md:p-6 border-4 border-amber-300 animate-bounce-in">
-                  <div className="text-center">
-                    <p className="text-base md:text-lg lg:text-xl font-bold text-amber-900 font-cat leading-tight">
-                      {currentQuote}
-                    </p>
-                  </div>
-                  {/* Speech bubble tail with brown-orange theme */}
-                  <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
-                    {/* Outer border triangle */}
-                    <div className="w-0 h-0 border-l-[18px] border-r-[18px] border-t-[18px] md:border-l-[22px] md:border-r-[22px] md:border-t-[22px] border-l-transparent border-r-transparent border-t-amber-300"></div>
-                    {/* Inner triangle with gradient background */}
-                    <div className="w-0 h-0 border-l-[16px] border-r-[16px] border-t-[16px] md:border-l-[20px] md:border-r-[20px] md:border-t-[20px] border-l-transparent border-r-transparent border-t-amber-50 absolute top-[-17px] md:top-[-21px] left-1/2 transform -translate-x-1/2"></div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Cat Animation Container - Adjusted responsive size */}
-            <div className="flex justify-center items-center">
-              <div className="w-96 h-96 sm:w-[450px] sm:h-[450px] md:w-[550px] md:h-[550px] lg:w-[650px] lg:h-[650px] xl:w-[750px] xl:h-[750px] flex items-center justify-center">
+            {/* Cat and Bubble Container - Same position, different layers */}
+            <div className="relative flex justify-center items-center">
+              {/* Cat Animation Container - Background layer (z-10) */}
+              <div className="w-96 h-96 sm:w-[450px] sm:h-[450px] md:w-[550px] md:h-[550px] lg:w-[650px] lg:h-[650px] xl:w-[750px] xl:h-[750px] flex items-center justify-center relative z-10">
                 {assets.videoUrl ? (
                   <img
                     src={assets.videoUrl}
@@ -283,12 +318,33 @@ export const Dashboard = () => {
                   </div>
                 )}
               </div>
+
+              {/* Speech Bubble - Overlapping on top layer (z-20) with more offset */}
+              {showBubble && (
+                <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+<div className="max-w-xs md:max-w-md mx-auto relative -mt-80 md:-mt-96 lg:-mt-112">
+                    <div className="relative bg-gradient-to-br from-amber-50/95 to-orange-50/95 backdrop-blur-sm rounded-3xl shadow-2xl p-4 md:p-6 border-4 border-amber-300 animate-bounce-in">
+                      <div className="text-center">
+                        <p className="text-sm md:text-base lg:text-lg font-bold text-amber-900 font-cat leading-tight">
+                          {currentQuote}
+                        </p>
+                      </div>
+                      {/* Speech bubble tail with brown-orange theme */}
+                      <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-full">
+                        {/* Outer border triangle */}
+                        <div className="w-0 h-0 border-l-[16px] border-r-[16px] border-t-[16px] md:border-l-[20px] md:border-r-[20px] md:border-t-[20px] border-l-transparent border-r-transparent border-t-amber-300"></div>
+                        {/* Inner triangle with gradient background */}
+                        <div className="w-0 h-0 border-l-[14px] border-r-[14px] border-t-[14px] md:border-l-[18px] md:border-r-[18px] md:border-t-[18px] border-l-transparent border-r-transparent border-t-amber-50 absolute top-[-15px] md:top-[-19px] left-1/2 transform -translate-x-1/2"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
-        </div>
         
-        {/* Chat Button - Center Bottom */}
+        {/* Chat Button - Bottom Center with responsive text */}
         <button
           onClick={() => setShowChatbot(true)}
           className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white p-4 rounded-full shadow-2xl transition-all duration-300 hover:scale-110 focus:outline-none focus:ring-4 focus:ring-amber-300 z-10"
@@ -298,40 +354,25 @@ export const Dashboard = () => {
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
-            <span className="hidden sm:inline font-bold">Chat</span>
+            <span className="hidden md:inline font-bold">Chat</span>
           </div>
         </button>
 
-        {/* Points Button - Fixed Bottom Right (left of Historical) */}
-        <button
-          onClick={() => {
-            console.log('🏆 Points button clicked!');
-            setShowPoints(true);
-          }}
-          className="fixed bottom-6 right-24 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-600 hover:to-amber-600 text-white p-4 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-yellow-300 z-10"
-          title="Lihat Nekomo Points"
-        >
-          <div className="flex items-center gap-2">
-            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-            <span className="hidden sm:inline font-bold">Points</span>
-          </div>
-        </button>
 
-        {/* Historical Button - Fixed Bottom Right with brown-orange theme */}
+        {/* Historical Button - Bottom Right with responsive text */}
         <button
           onClick={openHistoricalModal}
-          className="fixed bottom-6 right-6 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white p-4 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-amber-300 z-10"
+          className="fixed bottom-6 right-6 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white p-4 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-4 focus:ring-green-300 z-10"
           title="View 7-Day Mental Health History"
         >
           <div className="flex items-center gap-2">
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
-            <span className="hidden sm:inline font-bold">Historical</span>
+            <span className="hidden md:inline font-bold">History</span>
           </div>
         </button>
+      </div>
       </div>
 
       {/* Historical Modal with brown-orange-yellow theme */}
