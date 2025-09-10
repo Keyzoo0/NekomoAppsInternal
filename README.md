@@ -1,26 +1,26 @@
-# 🐱 **NEKOMO WEB - Mental Health Companion**
+# 🐱 **NEKOMO WEB - Pendamping Kesehatan Mental**
 
-> **Gamified mental health tracking platform with daily login system and interactive DASS-21 assessment**
-
----
-
-## 📖 **PROJECT OVERVIEW**
-
-**Nekomo Web** is a mental health companion application that combines gamification with daily tracking to help users monitor and improve their mental well-being. The platform uses a virtual cat character (Nekomo) as an emotional companion that provides motivation and support.
-
-### **🎯 Target Users:**
-
-- Individuals experiencing anxiety, depression, or stress
-- People wanting to monitor their mental health regularly
-- Users needing daily emotional motivation and support
-
-### **💡 Philosophy:**
-
-Combines scientific approaches (DASS-21 questionnaire) with gamification elements to make mental health self-monitoring more engaging and sustainable.
+> **Platform pelacakan kesehatan mental dengan gamifikasi, sistem login harian, dan penilaian interaktif DASS-21**
 
 ---
 
-## 🏗️ **PROJECT STRUCTURE**
+## 📖 **GAMBARAN PROYEK**
+
+**Nekomo Web** adalah aplikasi pendamping kesehatan mental yang menggabungkan gamifikasi dengan pelacakan harian untuk membantu pengguna memantau dan meningkatkan kesejahteraan mental mereka. Platform ini menggunakan karakter kucing virtual (Nekomo) sebagai pendamping emosional yang memberikan motivasi dan dukungan.
+
+### **🎯 Pengguna Target:**
+
+- Individu yang mengalami kecemasan, depresi, atau stres
+- Orang yang ingin memantau kesehatan mental mereka secara teratur
+- Pengguna yang membutuhkan motivasi dan dukungan emosional harian
+
+### **💡 Filosofi:**
+
+Menggabungkan pendekatan ilmiah (kuesioner DASS-21) dengan elemen gamifikasi untuk membuat pemantauan diri kesehatan mental menjadi lebih menarik dan berkelanjutan.
+
+---
+
+## 🏗️ **STRUKTUR PROYEK**
 
 ```
 nekomo-web/
@@ -128,9 +128,9 @@ nekomo-web/
 
 ---
 
-## 🔄 **APPLICATION FLOW**
+## 🔄 **ALUR APLIKASI**
 
-### **🏃‍♂️ Complete User Journey Flow**
+### **🏃‍♂️ Alur Perjalanan Pengguna Lengkap**
 
 ```mermaid
 flowchart TD
@@ -202,7 +202,7 @@ flowchart TD
     L1 --> E
 ```
 
-### **⚡ Performance-Optimized Loading Flow**
+### **⚡ Alur Pemuatan yang Dioptimalkan untuk Performa**
 
 ```mermaid
 flowchart TD
@@ -232,7 +232,7 @@ flowchart TD
 
 ---
 
-## ⚡ **BACKEND AUTOMATION FLOW**
+## ⚡ **ALUR OTOMASI BACKEND**
 
 ```mermaid
 flowchart TD
@@ -248,101 +248,101 @@ flowchart TD
 
 ---
 
-## ✨ **CORE FEATURES**
+## ✨ **FITUR INTI**
 
-### **🔐 AUTHENTICATION SYSTEM**
+### **🔐 SISTEM AUTENTIKASI**
 
-- **Firebase Authentication** with email/password
-- **Password Reset** via email with detailed error handling
-- **Protected Routes** for security
-- **Session Management** with persistent state
-- **User Profile Management** with nickname storage
+- **Autentikasi Firebase** dengan email/kata sandi
+- **Reset Kata Sandi** melalui email dengan penanganan error yang detail
+- **Rute Terlindungi** untuk keamanan
+- **Manajemen Sesi** dengan status persisten
+- **Manajemen Profil Pengguna** dengan penyimpanan nickname
 
-### **🏠 DASHBOARD**
+### **🏠 DASBOR**
 
-- **Interactive Nekomo Character** 🐱
-  - Tap to receive motivational quotes (100+ quotes for anxiety sufferers)
-  - Animated character with brown-orange-yellow themed speech bubble
-  - Speech bubble positioned center-top relative to cat image
-- **Smart Quiz Button** with 3 statuses:
-  - 🔒 **Locked** (gray) = Not logged in today
-  - ❗ **Alert** (orange + pulsing) = Logged in but quiz incomplete
-  - ✅ **Completed** (blue + checkmark) = Quiz completed today
-- **Historical Chart Visualization** with 7-day mental health trends
-- **AI Chatbot Integration** with Nekomo personality for mental health support
-- **Fixed Action Buttons**:
-  - 💬 **Chat Button** (center-bottom) - AI mental health companion
-  - 🎮 **Game Button** (bottom-left) - Breathing exercise game
-  - 🏆 **Points Button** (right-center) - Gamification tracking
-  - 📊 **Historical Button** (bottom-right) - Mental health data visualization
-- **Clean Architecture** with separated hooks for maintainability
-- **Responsive Design** for mobile & desktop
-- **Background & Assets Loading** with progress indicator
+- **Karakter Nekomo Interaktif** 🐱
+  - Ketuk untuk menerima kutipan motivasi (100+ kutipan untuk penderita kecemasan)
+  - Karakter animasi dengan balon bicara bertema coklat-oranye-kuning
+  - Balon bicara diposisikan di tengah-atas relatif terhadap gambar kucing
+- **Tombol Kuis Pintar** dengan 3 status:
+  - 🔒 **Terkunci** (abu-abu) = Belum login hari ini
+  - ❗ **Peringatan** (oranye + berkedip) = Sudah login tapi kuis belum selesai
+  - ✅ **Selesai** (biru + tanda centang) = Kuis selesai hari ini
+- **Visualisasi Grafik Historis** dengan tren kesehatan mental 7 hari
+- **Integrasi Chatbot AI** dengan kepribadian Nekomo untuk dukungan kesehatan mental
+- **Tombol Aksi Tetap**:
+  - 💬 **Tombol Chat** (tengah-bawah) - Pendamping kesehatan mental AI
+  - 🎮 **Tombol Game** (kiri-bawah) - Game latihan pernapasan
+  - 🏆 **Tombol Poin** (kanan-tengah) - Pelacakan gamifikasi
+  - 📊 **Tombol Historis** (kanan-bawah) - Visualisasi data kesehatan mental
+- **Arsitektur Bersih** dengan hooks yang terpisah untuk maintainability
+- **Desain Responsif** untuk mobile & desktop
+- **Pemuatan Latar Belakang & Aset** dengan indikator progress
 
-### **📅 DAILY LOGIN CALENDAR**
+### **📅 KALENDER LOGIN HARIAN**
 
-- **Monthly Calendar View** with visual indicators
-- **Brown-Orange-Yellow Theme** consistent with app design
-- **Login Tracking System**:
-  - 🟡 **Yellow-Amber** = Login only (complete status)
-  - 🟠 **Orange-Amber** = Login + Quiz complete (partial status)
-  - 🟣 **Purple** = Login + Quiz + Game complete (full status)
-  - ⚪ **Gray** = No login
-- **Statistics Counter**: Login days, Quiz completion, and Game completion
-- **Today Indicator** with themed styling
-- **Interactive Calendar** with tap navigation
+- **Tampilan Kalender Bulanan** dengan indikator visual
+- **Tema Coklat-Oranye-Kuning** konsisten dengan desain aplikasi
+- **Sistem Pelacakan Login**:
+  - 🟡 **Kuning-Amber** = Login saja (status lengkap)
+  - 🟠 **Oranye-Amber** = Login + Kuis selesai (status sebagian)
+  - 🟣 **Ungu** = Login + Kuis + Game selesai (status penuh)
+  - ⚪ **Abu-abu** = Tidak login
+- **Penghitung Statistik**: Hari login, Penyelesaian kuis, dan Penyelesaian game
+- **Indikator Hari Ini** dengan gaya bertema
+- **Kalender Interaktif** dengan navigasi ketuk
 
-### **🏆 NEKOMO POINTS SYSTEM**
+### **🏆 SISTEM POIN NEKOMO**
 
-- **Gamified Point Tracking** for user engagement & motivation
-- **Daily Point Activities**:
-  - 🔐 **Login Bonus**: +10 points per day
-  - 🧠 **Quiz Completion**: +50 points per day
-  - 🎮 **Daily Game**: +100 points per day
-  - 📊 **Maximum Daily**: 160 points (all activities)
-- **Point Display Features**:
-  - ⭐ **Today's Progress**: Real-time daily point tracking with progress bar
-  - 📅 **Monthly Summary**: Current month statistics & achievement rate
-  - 🕰️ **All-Time Analysis**: Cross-month historical point calculation (12 months)
-  - 📈 **Performance Metrics**: Average per day, completion rates, total achievements
-- **UI Components**:
-  - **Fixed Points Button**: Star icon at bottom-center dashboard
-  - **Interactive Modal**: Detailed point breakdown with toggle views
-  - **Brown-Orange-Yellow Theme**: Consistent with app design language
-  - **Achievement Statistics**: Login streaks, quiz consistency, game participation
+- **Pelacakan Poin Gamifikasi** untuk keterlibatan & motivasi pengguna
+- **Aktivitas Poin Harian**:
+  - 🔐 **Bonus Login**: +10 poin per hari
+  - 🧠 **Penyelesaian Kuis**: +50 poin per hari
+  - 🎮 **Game Harian**: +100 poin per hari
+  - 📊 **Maksimal Harian**: 160 poin (semua aktivitas)
+- **Fitur Tampilan Poin**:
+  - ⭐ **Progress Hari Ini**: Pelacakan poin harian real-time dengan progress bar
+  - 📅 **Ringkasan Bulanan**: Statistik bulan ini & tingkat pencapaian
+  - 🕰️ **Analisis Sepanjang Waktu**: Perhitungan poin historis lintas bulan (12 bulan)
+  - 📈 **Metrik Performa**: Rata-rata per hari, tingkat penyelesaian, total pencapaian
+- **Komponen UI**:
+  - **Tombol Poin Tetap**: Ikon bintang di tengah-bawah dasbor
+  - **Modal Interaktif**: Rincian poin detail dengan tampilan toggle
+  - **Tema Coklat-Oranye-Kuning**: Konsisten dengan bahasa desain aplikasi
+  - **Statistik Pencapaian**: Streak login, konsistensi kuis, partisipasi game
 
-### **💬 AI CHATBOT SYSTEM WITH SMART SUMMARIES**
+### **💬 SISTEM CHATBOT AI DENGAN RINGKASAN PINTAR**
 
-- **Nekomo AI Personality** - Mental health companion with cat character
-- **Chat Interface Features**:
-  - 🎯 **Modal-based Chat**: Clean UI with brown-orange-yellow theme
-  - 💭 **Chat Bubbles**: User and AI messages with distinct styling
-  - 🐱 **Cat Avatar**: AI messages with Nekomo character icon
-  - ✏️ **Message Editing**: Edit and regenerate conversations (ChatGPT-style)
-  - 📋 **Copy Functionality**: Copy AI responses for reference
-- **Conversation Management**:
-  - 🔄 **Conversation Branching**: Edit messages creates new conversation path
-  - ⏳ **Real-time Typing Indicators**: Visual feedback during AI response generation
-  - 🎨 **Markdown Support**: Rich text formatting for AI responses
-  - 🔔 **Toast Notifications**: Success feedback for user actions
-- **🆕 AI-Powered Chat Summaries**:
-  - 🤖 **Automatic Extraction**: AI analyzes每个conversation pair untuk extract inti
-  - 📊 **Emotional State Detection**: Identifies user emotions (anxious, depressed, stressed, etc.)
-  - 📝 **Professional Summaries**: Clean, professional language for admin review
-  - 💾 **Silent Background Saving**: Auto-saves when user closes chat (no interruption)
-  - 🎯 **Smart Fallback**: Keyword-based detection saat AI API quota exceeded
-- **Admin Panel Integration**:
-  - 👨‍💼 **Chat Summary Viewer**: Admin dapat lihat ringkasan per user
-  - 🌈 **Color-coded Emotions**: Visual indicators untuk emotional states
-  - 📅 **Session Timeline**: Chronological chat sessions dengan timestamps
-  - 📊 **Conversation Analysis**: Detail breakdown per conversation pair
-- **Technical Implementation**:
-  - **Gemini AI Integration**: Real-time conversation analysis
-  - **Firestore Storage**: Secure chat summary storage dengan user isolation
-  - **Context Management**: Maintains conversation history and state
-  - **Error Handling**: Graceful fallbacks dan user feedback
+- **Kepribadian AI Nekomo** - Pendamping kesehatan mental dengan karakter kucing
+- **Fitur Antarmuka Chat**:
+  - 🎯 **Chat Berbasis Modal**: UI bersih dengan tema coklat-oranye-kuning
+  - 💭 **Balon Chat**: Pesan pengguna dan AI dengan gaya yang berbeda
+  - 🐱 **Avatar Kucing**: Pesan AI dengan ikon karakter Nekomo
+  - ✏️ **Edit Pesan**: Edit dan regenerasi percakapan (gaya ChatGPT)
+  - 📋 **Fungsi Salin**: Salin respons AI untuk referensi
+- **Manajemen Percakapan**:
+  - 🔄 **Percabangan Percakapan**: Edit pesan membuat jalur percakapan baru
+  - ⏳ **Indikator Mengetik Real-time**: Umpan balik visual selama generasi respons AI
+  - 🎨 **Dukungan Markdown**: Format teks kaya untuk respons AI
+  - 🔔 **Notifikasi Toast**: Umpan balik sukses untuk tindakan pengguna
+- **🆕 Ringkasan Chat Bertenaga AI**:
+  - 🤖 **Ekstraksi Otomatis**: AI menganalisis setiap pasangan percakapan untuk mengekstrak inti
+  - 📊 **Deteksi Status Emosional**: Mengidentifikasi emosi pengguna (cemas, depresi, stres, dll.)
+  - 📝 **Ringkasan Profesional**: Bahasa yang bersih dan profesional untuk tinjauan admin
+  - 💾 **Penyimpanan Latar Belakang Senyap**: Otomatis menyimpan saat pengguna menutup chat (tanpa gangguan)
+  - 🎯 **Fallback Pintar**: Deteksi berbasis kata kunci saat kuota AI API terlampaui
+- **Integrasi Panel Admin**:
+  - 👨‍💼 **Penampil Ringkasan Chat**: Admin dapat melihat ringkasan per pengguna
+  - 🌈 **Emosi Berkode Warna**: Indikator visual untuk status emosional
+  - 📅 **Timeline Sesi**: Sesi chat kronologis dengan timestamp
+  - 📊 **Analisis Percakapan**: Rincian detail per pasangan percakapan
+- **Implementasi Teknis**:
+  - **Integrasi Gemini AI**: Analisis percakapan real-time
+  - **Penyimpanan Firestore**: Penyimpanan ringkasan chat yang aman dengan isolasi pengguna
+  - **Manajemen Konteks**: Memelihara riwayat dan status percakapan
+  - **Penanganan Error**: Fallback yang elegan dan umpan balik pengguna
 
-### **⚡ PERFORMANCE CACHE OPTIMIZATION**
+### **⚡ OPTIMASI CACHE PERFORMA**
 
 - **🚀 60-75% Faster Loading** pada subsequent dashboard visits
 - **Multi-Layer Cache Architecture**:
@@ -469,7 +469,7 @@ flowchart TD
 
 ---
 
-## 🛠️ **TECHNOLOGY STACK**
+## 🛠️ **TUMPUKAN TEKNOLOGI**
 
 ### **Frontend**
 
