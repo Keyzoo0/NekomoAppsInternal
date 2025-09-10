@@ -149,38 +149,38 @@ flowchart TD
     D -->|❌ Cache Miss| D2[🔄 Full Dashboard Load 8-12s]
     
     D1 --> E[🏠 Dashboard Ready]
-    D2 --> D3[📥 Load Assets + Data]
+    D2 --> D3[📥 Load Assets and Data]
     D3 --> D4[💾 Cache for Next Visit]
     D4 --> E
     
-    E --> E1[🐱 Nekomo Character + Quotes]
+    E --> E1[🐱 Nekomo Character and Quotes]
     E1 --> E2{📊 Today's Status}
     
     E2 -->|Not Logged Today| E3[🔒 Quiz Disabled]
-    E2 -->|Logged, Quiz Incomplete| E4[❗ Quiz Active + Alert]
-    E2 -->|Logged + Quiz Complete| E5[✅ Quiz Complete + Checkmark]
+    E2 -->|Logged, Quiz Incomplete| E4[❗ Quiz Active with Alert]
+    E2 -->|Logged Quiz Complete| E5[✅ Quiz Complete with Checkmark]
     
-    E3 --> F[📅 Auto-Login Tracking (+10 pts)]
-    F --> F1[💾 Update Firestore + Cache]
+    E3 --> F[📅 Auto-Login Tracking 10 pts]
+    F --> F1[💾 Update Firestore and Cache]
     F1 --> E4
     
     E4 --> G[🧠 Mental Health Quiz]
     G --> G1[📋 DASS-21 Questions (21x)]
     G1 --> G2[📊 Calculate Depression/Anxiety/Stress]
-    G2 --> G3[📈 Show Results (+50 pts)]
-    G3 --> G4[💾 Save Scores + Update Cache]
+    G2 --> G3[📈 Show Results 50 pts]
+    G3 --> G4[💾 Save Scores and Update Cache]
     G4 --> E5
     
     E --> H[📅 Calendar Button]
     H --> H1[🗓️ Monthly Calendar View]
-    H1 --> H2[🟡 Yellow = Login Only]
-    H2 --> H3[🟠 Orange = Login + Quiz]
-    H3 --> H4[🟣 Purple = Full Completion]
+    H1 --> H2[🟡 Yellow Login Only]
+    H2 --> H3[🟠 Orange Login Quiz]
+    H3 --> H4[🟣 Purple Full Completion]
     
     E --> I[🎮 Game Button]
     I --> I1[🧘‍♀️ Breathing Exercise]
-    I1 --> I2[✅ Complete Game (+100 pts)]
-    I2 --> I3[💾 Update Tracker + Cache]
+    I1 --> I2[✅ Complete Game 100 pts]
+    I2 --> I3[💾 Update Tracker and Cache]
     I3 --> E
     
     E --> J[💬 Chat Button]
@@ -213,16 +213,16 @@ flowchart TD
     
     O --> O1[📥 Load Assets from Firebase]
     O --> O2[📊 Load Data from Firestore]
-    O1 --> O3[💾 Cache Assets (1hr)]
-    O2 --> O4[💾 Cache Data (5-10min)]
-    O3 --> O5[📈 Progress Bar 0→100%]
+    O1 --> O3[💾 Cache Assets 1hr]
+    O2 --> O4[💾 Cache Data 5-10min]
+    O3 --> O5[📈 Progress Bar 0 to 100 percent]
     O4 --> O5
     O5 --> O6[⏳ 2s UI Preparation]
     O6 --> Q[✅ Dashboard Ready]
     
-    P --> P1[⚡ Load Assets from Cache (0ms)]
-    P --> P2[⚡ Load Data from Cache (0ms)]
-    P1 --> P3[📈 Progress Bar Instant 100%]
+    P --> P1[⚡ Load Assets from Cache 0ms]
+    P --> P2[⚡ Load Data from Cache 0ms]
+    P1 --> P3[📈 Progress Bar Instant 100 percent]
     P2 --> P3
     P3 --> P4[🔄 Background Validation]
     P4 --> Q
