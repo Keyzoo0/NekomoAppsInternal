@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { cacheService, withCache } from '../services/cacheService';
 import type { UserDailyTracker, DayStatus, DailyTrackerHook, FinalScore, DayPoints, MonthlyPointSummary } from '../types/dailyTracker';
 
 export const useDailyTracker = (): DailyTrackerHook => {
@@ -74,7 +75,7 @@ export const useDailyTracker = (): DailyTrackerHook => {
     return monthlyData;
   }, []);
 
-  // Load current month data
+  // Load current month data with caching
   const loadCurrentMonthData = useCallback(async (): Promise<void> => {
     if (!userData) {
       setCurrentMonthData(null);
@@ -87,6 +88,20 @@ export const useDailyTracker = (): DailyTrackerHook => {
 
     try {
       const currentMonth = getCurrentMonth();
+      
+      // Try cache first
+      const cacheKey = `dailyTracker_${currentMonth}`;
+      const cached = cacheService.get<UserDailyTracker>(cacheKey, undefined, userData.uid);
+      
+      if (cached) {
+        console.log('✅ Daily tracker loaded from cache');
+        setCurrentMonthData(cached);
+        setLoading(false);
+        return;
+      }
+
+      // Fetch from Firestore if not in cache
+      console.log('🔄 Loading daily tracker from Firestore...');
       const docRef = doc(db, 'userDailyTracker', `${userData.uid}_${currentMonth}`);
       const docSnap = await getDoc(docRef);
 
@@ -106,11 +121,16 @@ export const useDailyTracker = (): DailyTrackerHook => {
           days: migratedDays
         };
         
+        // Cache the data
+        cacheService.set(cacheKey, data, undefined, userData.uid);
         setCurrentMonthData(data);
       } else {
         // Create monthly structure if it doesn't exist
         console.log('📅 Creating monthly structure for', userData.uid);
         const newMonthlyData = await createMonthlyStructure(userData.uid, currentMonth);
+        
+        // Cache the new structure
+        cacheService.set(cacheKey, newMonthlyData, undefined, userData.uid);
         setCurrentMonthData(newMonthlyData);
       }
     } catch (err) {
@@ -129,7 +149,7 @@ export const useDailyTracker = (): DailyTrackerHook => {
       // Update local state immediately for responsive UI
       setCurrentMonthData(prev => {
         if (!prev) return prev;
-        return {
+        const updatedData = {
           ...prev,
           days: {
             ...prev.days,
@@ -140,7 +160,17 @@ export const useDailyTracker = (): DailyTrackerHook => {
           },
           updatedAt: new Date()
         };
+        
+        // Update cache immediately
+        const currentMonth = getCurrentMonth();
+        const cacheKey = `dailyTracker_${currentMonth}`;
+        cacheService.set(cacheKey, updatedData, undefined, userData.uid);
+        
+        return updatedData;
       });
+
+      // Invalidate related caches
+      cacheService.invalidateRelated('login', userData.uid);
 
       // Then update Firestore in background
       const currentMonth = getCurrentMonth();
@@ -470,7 +500,7 @@ export const useDailyTracker = (): DailyTrackerHook => {
     };
   }, [currentMonthData, calculateDayPoints]);
 
-  // Get all time point summary (scan actual documents first, then calculate)
+  // Get all time point summary with caching (scan actual documents first, then calculate)
   const getAllTimePointSummary = useCallback(async (): Promise<MonthlyPointSummary> => {
     if (!userData) {
       return {
@@ -485,6 +515,15 @@ export const useDailyTracker = (): DailyTrackerHook => {
     }
 
     try {
+      // Try cache first
+      const cacheKey = 'allTimePoints';
+      const cached = cacheService.get<MonthlyPointSummary>(cacheKey, undefined, userData.uid);
+      
+      if (cached) {
+        console.log('✅ All-time points loaded from cache:', cached.totalPoints);
+        return cached;
+      }
+
       console.log('🔍 getAllTimePointSummary: Starting document scan for user:', userData.uid);
       
       // Step 1: Scan for existing documents instead of assuming 12 months exist
@@ -612,7 +651,7 @@ export const useDailyTracker = (): DailyTrackerHook => {
       const averagePerDay = totalDays > 0 ? totalPoints / totalDays : 0;
       const achievementRate = maxPossiblePoints > 0 ? (totalPoints / maxPossiblePoints) * 100 : 0;
 
-      return {
+      const result = {
         totalPoints,
         loginDays,
         quizDays,
@@ -621,6 +660,12 @@ export const useDailyTracker = (): DailyTrackerHook => {
         maxPossiblePoints,
         achievementRate: Math.round(achievementRate * 100) / 100
       };
+      
+      // Cache the result (reuse existing cacheKey variable)
+      cacheService.set(cacheKey, result, undefined, userData.uid);
+      console.log('💾 All-time points cached:', result.totalPoints);
+
+      return result;
 
     } catch (error) {
       console.error('Error calculating all-time point summary:', error);

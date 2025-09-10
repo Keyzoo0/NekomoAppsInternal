@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { storage } from '../lib/firebase';
 import { ref, getDownloadURL } from 'firebase/storage';
 import { useImageCache } from './useImageCache';
+import { cacheService } from '../services/cacheService';
 
 interface DashboardAssets {
   videoUrl: string | null;
@@ -35,6 +36,20 @@ export const useDashboardAssets = () => {
 
   const loadAssets = useCallback(async () => {
     console.log('🔄 Loading dashboard assets...');
+    
+    // Check if assets are already cached and ready
+    const cachedAssets = cacheService.get<DashboardAssets>('assets');
+    if (cachedAssets?.videoUrl && cachedAssets?.backgroundUrl) {
+      console.log('✅ Assets loaded from cache instantly');
+      setLoadingProgress({
+        video: { loaded: true, url: cachedAssets.videoUrl, error: null },
+        background: { loaded: true, url: cachedAssets.backgroundUrl, error: null },
+        isComplete: true,
+        progress: 100,
+        uiReady: true
+      });
+      return;
+    }
     
     // Reset loading state
     setLoadingProgress({
@@ -114,12 +129,26 @@ export const useDashboardAssets = () => {
     
     console.log('🎉 All dashboard assets loading completed');
     
-    // First, complete the progress bar
-    setLoadingProgress(prev => ({
-      ...prev,
-      progress: 100,
-      isComplete: true
-    }));
+    // Get final assets from current state
+    setLoadingProgress(prev => {
+      // Cache assets for next visit
+      const finalAssets: DashboardAssets = {
+        videoUrl: prev.video.url,
+        backgroundUrl: prev.background.url
+      };
+      
+      if (finalAssets.videoUrl && finalAssets.backgroundUrl) {
+        cacheService.set('assets', finalAssets);
+        console.log('💾 Assets cached for next visit');
+      }
+      
+      // Complete the progress bar
+      return {
+        ...prev,
+        progress: 100,
+        isComplete: true
+      };
+    });
     
     // Wait 2 seconds for UI to be fully ready before showing dashboard
     setTimeout(() => {

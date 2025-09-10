@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { cacheService } from '../services/cacheService';
 
 // 100+ kata-kata penyemangat untuk penderita kecemasan dengan tema mental health
 const motivationalQuotes = [
@@ -113,8 +114,16 @@ const motivationalQuotes = [
 ];
 
 export const useMotivationalQuotes = () => {
-  const [currentQuote, setCurrentQuote] = useState<string>('');
-  const [isInitialGreeting, setIsInitialGreeting] = useState(true);
+  // Try to restore previous state from cache
+  const [currentQuote, setCurrentQuote] = useState<string>(() => {
+    const cached = cacheService.get<{quote: string, isGreeting: boolean}>('motivationalQuotes');
+    return cached?.quote || '';
+  });
+  
+  const [isInitialGreeting, setIsInitialGreeting] = useState<boolean>(() => {
+    const cached = cacheService.get<{quote: string, isGreeting: boolean}>('motivationalQuotes');
+    return cached?.isGreeting ?? true;
+  });
 
   // Function to get random motivational quote
   const getRandomQuote = useCallback((): string => {
@@ -134,6 +143,13 @@ export const useMotivationalQuotes = () => {
     }
     const randomQuote = getRandomQuote();
     setCurrentQuote(randomQuote);
+    
+    // Cache the new state
+    cacheService.set('motivationalQuotes', {
+      quote: randomQuote,
+      isGreeting: false
+    });
+    
     return randomQuote;
   }, [isInitialGreeting, getRandomQuote]);
 
@@ -142,6 +158,12 @@ export const useMotivationalQuotes = () => {
     const greeting = generateGreeting(nickname);
     setCurrentQuote(greeting);
     setIsInitialGreeting(true);
+    
+    // Cache the greeting state
+    cacheService.set('motivationalQuotes', {
+      quote: greeting,
+      isGreeting: true
+    });
   }, [generateGreeting]);
 
   // Reset to initial state

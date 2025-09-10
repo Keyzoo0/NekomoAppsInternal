@@ -636,6 +636,24 @@
         </div>
     </div>
 
+    <!-- Chat Summaries Modal -->
+    <div id="chatSummariesModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="close" onclick="closeChatSummariesModal()">&times;</span>
+                <h2 id="chatSummariesUserName">💬 Chat Summaries</h2>
+                <p id="chatSummariesUserEmail">Loading chat history...</p>
+            </div>
+            <div class="modal-body">
+                <div id="chatSummariesContent">
+                    <div class="loading">
+                        🔄 Memuat chat summaries dari Firestore...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Day Editor Modal -->
     <div id="dayEditor" class="day-editor">
         <div class="day-editor-content">
@@ -750,6 +768,7 @@
         // Global variables
         let allUsers = [];
         let allTrackers = [];
+        let allChatSummaries = [];
         let currentUser = null;
         let isAuthenticated = false;
         
@@ -1145,6 +1164,15 @@ service cloud.firestore {
                                 <div><strong>🎮 Game Days:</strong> <span style="color: #D2691E; font-weight: bold;">${gameCount} (${gameCount * 25}pts)</span></div>
                             </div>
                         </div>
+
+                        <!-- Chat Summary Button -->
+                        <div style="background: linear-gradient(135deg, #E6F3FF, #CCE5FF); padding: 15px; border-radius: 10px; margin-top: 15px; border-left: 4px solid #4A90E2;">
+                            <h4 style="color: #2E5BBA; margin-bottom: 10px;">💬 Chat History Summary</h4>
+                            <p style="font-size: 0.9rem; color: #666; margin-bottom: 15px;">Lihat ringkasan inti dari semua percakapan user dengan Nekomo AI</p>
+                            <button onclick="viewUserChatSummaries('${userId}')" style="background: linear-gradient(135deg, #4A90E2, #357ABD); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem;">
+                                🐱 Lihat Chat Summary
+                            </button>
+                        </div>
                     `;
                     
                     displayUserCalendarForMonth(trackerData, month);
@@ -1493,6 +1521,7 @@ service cloud.firestore {
         // Modal close functionality
         document.addEventListener('DOMContentLoaded', function() {
             const modal = document.getElementById('userModal');
+            const chatModal = document.getElementById('chatSummariesModal');
             const closeBtn = document.querySelector('.close');
             
             closeBtn.onclick = function() {
@@ -1502,6 +1531,9 @@ service cloud.firestore {
             window.onclick = function(event) {
                 if (event.target === modal) {
                     modal.style.display = 'none';
+                }
+                if (event.target === chatModal) {
+                    chatModal.style.display = 'none';
                 }
             }
         });
@@ -1874,9 +1906,194 @@ service cloud.firestore {
             }
         });
 
+        // Load all chat summaries from Firestore
+        async function loadChatSummaries() {
+            try {
+                console.log('🔄 Loading chat summaries from Firestore...');
+                const summariesSnapshot = await db.collection('chatSummaries').orderBy('createdAt', 'desc').get();
+                allChatSummaries = [];
+                
+                summariesSnapshot.forEach(doc => {
+                    allChatSummaries.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                console.log(`✅ Loaded ${allChatSummaries.length} chat summaries`);
+            } catch (error) {
+                console.error('❌ Error loading chat summaries:', error);
+            }
+        }
+
+        // View user chat summaries
+        async function viewUserChatSummaries(userId) {
+            console.log('📋 Viewing chat summaries for user:', userId);
+            
+            const user = allUsers.find(u => u.id === userId);
+            if (!user) {
+                alert('❌ User tidak ditemukan');
+                return;
+            }
+
+            // Update modal header
+            document.getElementById('chatSummariesUserName').textContent = `💬 Chat Summaries - ${user.nickname || 'User'}`;
+            document.getElementById('chatSummariesUserEmail').textContent = user.email;
+
+            // Show modal
+            document.getElementById('chatSummariesModal').style.display = 'block';
+
+            // Load chat summaries for this user
+            await loadUserChatSummaries(userId);
+        }
+
+        // Load chat summaries for specific user
+        async function loadUserChatSummaries(userId) {
+            const contentDiv = document.getElementById('chatSummariesContent');
+            
+            try {
+                contentDiv.innerHTML = `
+                    <div class="loading">
+                        🔄 Memuat chat summaries untuk user ini...
+                    </div>
+                `;
+
+                // Query chat summaries for specific user
+                // Temporary solution: Remove orderBy to avoid composite index requirement
+                const q = firebase.firestore().collection('chatSummaries')
+                    .where('userId', '==', userId);
+                
+                const querySnapshot = await q.get();
+                const userSummaries = [];
+                
+                querySnapshot.forEach(doc => {
+                    userSummaries.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+
+                // Manual sorting by createdAt (descending) since we can't use orderBy without composite index
+                userSummaries.sort((a, b) => {
+                    const dateA = a.createdAt ? (typeof a.createdAt.toDate === 'function' ? a.createdAt.toDate() : new Date(a.createdAt)) : new Date(0);
+                    const dateB = b.createdAt ? (typeof b.createdAt.toDate === 'function' ? b.createdAt.toDate() : new Date(b.createdAt)) : new Date(0);
+                    return dateB - dateA; // Descending order (newest first)
+                });
+
+                console.log(`📋 Found ${userSummaries.length} chat sessions for user:`, userId);
+
+                if (userSummaries.length === 0) {
+                    contentDiv.innerHTML = `
+                        <div style="text-align: center; padding: 40px; color: #666;">
+                            <h3>📭 Tidak ada chat history</h3>
+                            <p>User ini belum pernah melakukan percakapan dengan Nekomo AI</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Display chat summaries
+                let summariesHTML = '';
+                userSummaries.forEach((summary, index) => {
+                    const createdAt = summary.createdAt ? 
+                        (typeof summary.createdAt.toDate === 'function' ? 
+                            summary.createdAt.toDate().toLocaleString('id-ID') : 
+                            new Date(summary.createdAt).toLocaleString('id-ID')
+                        ) : 'N/A';
+
+                    const emotionColor = getEmotionColor(summary.emotionalState);
+                    const emotionIcon = getEmotionIcon(summary.emotionalState);
+
+                    summariesHTML += `
+                        <div style="background: white; border: 2px solid #e9ecef; border-radius: 15px; padding: 20px; margin: 15px 0; transition: all 0.3s ease;">
+                            <div style="display: flex; justify-content: between; align-items: flex-start; margin-bottom: 15px;">
+                                <div>
+                                    <h4 style="color: #8B4513; margin-bottom: 5px;">💬 Sesi Chat #${index + 1}</h4>
+                                    <p style="font-size: 0.9rem; color: #666;">📅 ${createdAt}</p>
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-top: 8px;">
+                                        <span style="background: ${emotionColor}; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold;">
+                                            ${emotionIcon} ${summary.emotionalState || 'neutral'}
+                                        </span>
+                                        <span style="background: #f8f9fa; color: #666; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem;">
+                                            ${summary.conversations?.length || 0} percakapan
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: linear-gradient(135deg, #FFF8DC, #FFFACD); padding: 15px; border-radius: 10px; border-left: 4px solid #D2691E; margin-bottom: 15px;">
+                                <h5 style="color: #8B4513; margin-bottom: 8px;">📝 Ringkasan Keseluruhan:</h5>
+                                <p style="font-size: 0.9rem; line-height: 1.5; color: #333;">${summary.overallSummary || 'Tidak ada ringkasan tersedia'}</p>
+                            </div>
+
+                            ${summary.conversations && summary.conversations.length > 0 ? `
+                                <div style="margin-top: 15px;">
+                                    <h5 style="color: #8B4513; margin-bottom: 10px;">🔍 Detail Percakapan:</h5>
+                                    ${summary.conversations.map((conv, convIndex) => `
+                                        <div style="background: #f8f9fa; padding: 12px; border-radius: 8px; margin: 8px 0; border-left: 3px solid #4A90E2;">
+                                            <div style="font-size: 0.8rem; color: #666; margin-bottom: 8px;">${convIndex + 1}. ${conv.timestamp ? (typeof conv.timestamp.toDate === 'function' ? conv.timestamp.toDate().toLocaleTimeString('id-ID') : new Date(conv.timestamp).toLocaleTimeString('id-ID')) : ''}</div>
+                                            <div style="font-size: 0.85rem; line-height: 1.4; color: #333;">
+                                                <strong>Inti:</strong> ${conv.summary || 'Tidak ada ringkasan'}
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+
+                contentDiv.innerHTML = summariesHTML;
+
+            } catch (error) {
+                console.error('❌ Error loading user chat summaries:', error);
+                contentDiv.innerHTML = `
+                    <div class="error">
+                        ❌ Error loading chat summaries: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // Get emotion color based on emotional state
+        function getEmotionColor(emotion) {
+            const colors = {
+                'happy': '#28a745',
+                'neutral': '#6c757d', 
+                'anxious': '#ffc107',
+                'stressed': '#fd7e14',
+                'depressed': '#dc3545',
+                'confused': '#6f42c1',
+                'angry': '#dc3545',
+                'mixed': '#17a2b8'
+            };
+            return colors[emotion] || '#6c757d';
+        }
+
+        // Get emotion icon based on emotional state
+        function getEmotionIcon(emotion) {
+            const icons = {
+                'happy': '😊',
+                'neutral': '😐',
+                'anxious': '😰',
+                'stressed': '😤', 
+                'depressed': '😢',
+                'confused': '😕',
+                'angry': '😠',
+                'mixed': '🤔'
+            };
+            return icons[emotion] || '😐';
+        }
+
+        // Close chat summaries modal
+        function closeChatSummariesModal() {
+            document.getElementById('chatSummariesModal').style.display = 'none';
+        }
+
         // Initialize the application
         document.addEventListener('DOMContentLoaded', function() {
             loadUsers();
+            loadChatSummaries();
         });
     </script>
 </body>

@@ -12,6 +12,7 @@ import { useQuizStatus } from '../hooks/useQuizStatus';
 import { useGameStatus } from '../hooks/useGameStatus';
 import { useDailyTracker } from '../hooks/useDailyTracker';
 import { getScoreWithCategory, getCategoryColor } from '../utils/dass21';
+import { cacheService, logCachePerformance } from '../services/cacheService';
 
 export const Dashboard = () => {
   const { userData, logout } = useAuth();
@@ -78,23 +79,29 @@ export const Dashboard = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Track login and refresh quiz status when component mounts
+  // Track login and refresh quiz status when component mounts with caching
   useEffect(() => {
     const trackLoginAndRefreshStatus = async () => {
       if (userData) {
-        // Track today's login
+        // Start both operations in parallel for faster loading
         const today = new Date().getDate().toString().padStart(2, '0');
         
-        // Update login status in tracker
-        await updateLoginStatus(today);
+        const [loginResult, allTimeData] = await Promise.allSettled([
+          updateLoginStatus(today),
+          getAllTimePointSummary()
+        ]);
         
-        // Load all-time points
-        try {
-          const allTimeData = await getAllTimePointSummary();
-          setAllTimePoints(allTimeData.totalPoints);
-        } catch (error) {
-          console.error('Error loading all-time points:', error);
+        // Handle all-time points result
+        if (allTimeData.status === 'fulfilled') {
+          setAllTimePoints(allTimeData.value.totalPoints);
+          console.log('✅ Dashboard data loaded, total points:', allTimeData.value.totalPoints);
+        } else {
+          console.error('Error loading all-time points:', allTimeData.reason);
           setAllTimePoints(0);
+        }
+        
+        if (loginResult.status === 'rejected') {
+          console.error('Error updating login status:', loginResult.reason);
         }
       }
     };
@@ -127,6 +134,20 @@ export const Dashboard = () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [userData, refreshStatus, refreshGameStatus]);
+
+  // Cache performance monitoring
+  useEffect(() => {
+    if (userData) {
+      // Log cache performance
+      logCachePerformance();
+      
+      // Cleanup old caches if needed
+      if (!cacheService.isCacheHealthy()) {
+        console.log('🧹 Cache cleanup needed, clearing old entries...');
+        cacheService.clearAllCache();
+      }
+    }
+  }, [userData]);
 
   // Get current login status with memoization
   const { hasLoggedInToday } = useMemo(() => {

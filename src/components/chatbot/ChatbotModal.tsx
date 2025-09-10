@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage } from '../../types/chatbot';
+import type { ChatConversation } from '../../types/chatSummary';
 import { ChatBubble } from './ChatBubble';
 import { ChatInput } from './ChatInput';
 import { ToastProvider, useToast } from './ToastNotification';
 import { sendMessageToGemini } from '../../services/chatService';
+import { extractConversationSummary, saveChatSummary } from '../../services/chatSummaryService';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface ChatbotModalProps {
   isOpen: boolean;
@@ -12,6 +15,7 @@ interface ChatbotModalProps {
 
 const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) => {
   const { showToast } = useToast();
+  const { currentUser, userData } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "1",
@@ -21,6 +25,7 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
     }
   ]);
   const [isLoading, setIsLoading] = useState(false);
+  const [chatConversations, setChatConversations] = useState<ChatConversation[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const prevEditStatesRef = useRef<{[key: string]: boolean}>({});
   const prevMessageCountRef = useRef(0);
@@ -171,6 +176,26 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
       };
 
       setMessages(prev => [...prev, aiMessage]);
+
+      // Extract inti percakapan dan simpan ke chatConversations
+      try {
+        const conversationSummary = await extractConversationSummary(content, aiResponse);
+        
+        const newConversation: ChatConversation = {
+          userMessage: content,
+          aiResponse: aiResponse,
+          timestamp: new Date(),
+          summary: conversationSummary
+        };
+
+        setChatConversations(prev => [...prev, newConversation]);
+        console.log('✅ Conversation summary extracted:', conversationSummary);
+        
+      } catch (summaryError) {
+        console.error('⚠️ Error extracting conversation summary:', summaryError);
+        // Continue without blocking user experience
+      }
+
     } catch (error: any) {
       console.error('Error sending message:', error);
       
@@ -186,6 +211,29 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
     } finally {
       setIsLoading(false);
     }
+  };
+
+  // Save chat summary when modal is closed
+  const handleClose = async () => {
+    // Save chat summaries if user is authenticated and has conversations
+    if (currentUser && userData && chatConversations.length > 0) {
+      try {
+        await saveChatSummary(
+          chatConversations, 
+          currentUser.uid, 
+          currentUser.email || '', 
+          userData.nickname || 'User'
+        );
+        console.log('✅ Chat summary saved successfully');
+      } catch (error) {
+        console.error('⚠️ Error saving chat summary:', error);
+        // Don't show error to user to avoid confusion
+      }
+    }
+
+    // Reset conversation state
+    setChatConversations([]);
+    onClose();
   };
 
   if (!isOpen) return null;
@@ -206,7 +254,7 @@ const ChatbotModalContent: React.FC<ChatbotModalProps> = ({ isOpen, onClose }) =
               </div>
             </div>
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="text-white hover:text-amber-200 transition-colors duration-200 p-2 rounded-full hover:bg-white/20"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

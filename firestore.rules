@@ -15,5 +15,12 @@ service cloud.firestore {
     match /userDailyTracker/{document} {
       allow read, write: if true;  // TESTING ONLY - allows admin panel full access
     }
+    
+    // Chat summaries - allow users to create and read their own, admin read all
+    match /chatSummaries/{summaryId} {
+      allow read: if true;  // TESTING ONLY - allows admin panel to read all summaries
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow write: if true;  // TESTING ONLY - for development
+    }
   }
 }
