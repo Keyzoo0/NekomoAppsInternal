@@ -136,7 +136,7 @@ nekomo-web/
 flowchart TD
     A[🌐 User Accesses Web] --> B{🔐 Logged In?}
     
-    B -->|No| C[📝 Login/Register Page]
+    B -->|No| C[📝 Login Register Page]
     B -->|Yes| D{⚡ Cache Available?}
     
     C --> C1[📧 Enter Email & Password]
@@ -165,8 +165,8 @@ flowchart TD
     F1 --> E4
     
     E4 --> G[🧠 Mental Health Quiz]
-    G --> G1[📋 DASS-21 Questions (21x)]
-    G1 --> G2[📊 Calculate Depression/Anxiety/Stress]
+    G --> G1[📋 DASS-21 Questions 21x]
+    G1 --> G2[📊 Calculate Depression Anxiety Stress]
     G2 --> G3[📈 Show Results 50 pts]
     G3 --> G4[💾 Save Scores and Update Cache]
     G4 --> E5
@@ -184,7 +184,7 @@ flowchart TD
     I3 --> E
     
     E --> J[💬 Chat Button]
-    J --> J1[🗨️ AI Chatbot (Nekomo)]
+    J --> J1[🗨️ AI Chatbot Nekomo]
     J1 --> J2[💬 Conversation Exchange]
     J2 --> J3[🤖 AI Summary Extraction]
     J3 --> J4[💾 Save Chat Summary]
@@ -193,7 +193,7 @@ flowchart TD
     
     E --> K[🏆 Points Button]
     K --> K1[⭐ Points Display Modal]
-    K1 --> K2[📊 Today/Monthly/All-Time]
+    K1 --> K2[📊 Today Monthly All-Time]
     K2 --> K3[📈 Achievement Rates]
     K3 --> E
     
