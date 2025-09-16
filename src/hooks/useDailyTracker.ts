@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { doc, getDoc, updateDoc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
-import { cacheService, withCache } from '../services/cacheService';
+import { cacheService } from '../services/cacheService';
 import type { UserDailyTracker, DayStatus, DailyTrackerHook, FinalScore, DayPoints, MonthlyPointSummary } from '../types/dailyTracker';
 
 export const useDailyTracker = (): DailyTrackerHook => {

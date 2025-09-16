@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { db } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp, query, where, getDocs, orderBy } from 'firebase/firestore';
-import type { ChatMessage } from '../types/chatbot';
+// import type { ChatMessage } from '../types/chatbot';
 import type { ChatSummary, ChatConversation, ChatSummaryForFirestore } from '../types/chatSummary';
 
 const genAI = new GoogleGenerativeAI(import.meta.env.VITE_GEMINI_API_KEY || '');
@@ -73,13 +73,14 @@ Berikan ringkasan inti dalam 1-2 kalimat yang mencakup topik masalah dan solusi 
     
     return summary || `User membahas: ${userMessage.slice(0, 50)}...`;
     
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error extracting conversation summary:', error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
     
     // Handle API errors with intelligent fallback (quota, overloaded, service unavailable)
-    if (error.message?.includes('quota') || error.message?.includes('429') || 
-        error.message?.includes('503') || error.message?.includes('overloaded')) {
-      console.log('🔄 Using fallback conversation summary due to Gemini API issues:', error.message);
+    if (errorMessage.includes('quota') || errorMessage.includes('429') || 
+        errorMessage.includes('503') || errorMessage.includes('overloaded')) {
+      console.log('🔄 Using fallback conversation summary due to Gemini API issues:', errorMessage);
       
       // Smart fallback based on keywords
       const userLower = userMessage.toLowerCase();
@@ -147,13 +148,14 @@ EMOTION: [kondisi emosi]`;
     
     return { summary, emotionalState };
     
-  } catch (error) {
+  } catch (error: unknown) {
     console.error('Error extracting overall summary:', error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
     
     // Handle API errors with intelligent fallback (quota, overloaded, service unavailable)
-    if (error.message?.includes('quota') || error.message?.includes('429') || 
-        error.message?.includes('503') || error.message?.includes('overloaded')) {
-      console.log('🔄 Using fallback summary due to Gemini API issues:', error.message);
+    if (errorMessage.includes('quota') || errorMessage.includes('429') || 
+        errorMessage.includes('503') || errorMessage.includes('overloaded')) {
+      console.log('🔄 Using fallback summary due to Gemini API issues:', errorMessage);
       
       // Simple emotion detection based on keywords
       const allText = conversations.map(conv => conv.userMessage.toLowerCase()).join(' ');

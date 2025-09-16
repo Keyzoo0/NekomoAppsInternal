@@ -132,74 +132,62 @@ nekomo-web/
 
 ### **🏃‍♂️ Alur Perjalanan Pengguna Lengkap**
 
+#### 🔐 **1. Autentikasi & Pemuatan**
 ```mermaid
 flowchart TD
-    A[🌐 User Accesses Web] --> B{🔐 Logged In?}
+    A[🌐 Pengguna Akses Web] --> B{🔐 Sudah Login?}
+    B -->|Tidak| C[📝 Halaman Login/Register]
+    B -->|Ya| D{⚡ Cache Tersedia?}
+    C --> C1[📧 Input Email & Password]
+    C1 --> C2[🔑 Firebase Auth]
+    C2 -->|Sukses| D
+    C2 -->|Gagal| C3[❌ Pesan Error]
+    D -->|✅ Cache Hit| D1[⚡ Load Instan 2-4s]
+    D -->|❌ Cache Miss| D2[🔄 Load Penuh 8-12s]
+    D1 --> E[🏠 Dasbor Siap]
+    D2 --> E
+```
+
+#### 🏠 **2. Dasbor Utama & Status**
+```mermaid
+flowchart TD
+    E[🏠 Dasbor Siap] --> E1[🐱 Karakter Nekomo]
+    E1 --> E2{📊 Status Hari Ini}
+    E2 -->|Belum Login| E3[🔒 Kuis Disabled]
+    E2 -->|Login, Kuis Belum| E4[❗ Kuis Alert]
+    E2 -->|Semua Selesai| E5[✅ Kuis Complete]
+    E3 --> F[📅 Auto-Login (+10 pts)]
+    F --> E4
+```
+
+#### 🧠 **3. Kuis Kesehatan Mental**
+```mermaid
+flowchart TD
+    E4[❗ Kuis Alert] --> G[🧠 Mental Health Quiz]
+    G --> G1[📋 21 Pertanyaan DASS-21]
+    G1 --> G2[📊 Hitung Depresi/Cemas/Stres]
+    G2 --> G3[📈 Tampilkan Hasil (+50 pts)]
+    G3 --> G4[💾 Simpan & Update Cache]
+    G4 --> E5[✅ Kuis Selesai]
+```
+
+#### 🎮 **4. Aktivitas & Fitur Harian**
+```mermaid
+flowchart TD
+    E[🏠 Dasbor] --> H[📅 Tombol Kalender]
+    E --> I[🎮 Tombol Game]
+    E --> J[💬 Tombol Chat]
+    E --> K[🏆 Tombol Poin]
     
-    B -->|No| C[📝 Login/Register Page]
-    B -->|Yes| D{⚡ Cache Available?}
+    H --> H1[🗓️ Tampilan Kalender Bulanan]
+    I --> I1[🧘‍♀️ Latihan Pernapasan]
+    I1 --> I2[✅ Selesai Game (+100 pts)]
     
-    C --> C1[📧 Enter Email & Password]
-    C1 --> C2[🔑 Firebase Authentication]
-    C2 -->|Success| D
-    C2 -->|Failure| C3[❌ Error Message]
-    C3 --> C
+    J --> J1[🗨️ AI Chatbot Nekomo]
+    J1 --> J2[💬 Percakapan & Dukungan]
     
-    D -->|✅ Cache Hit| D1[⚡ Instant Dashboard Load 2-4s]
-    D -->|❌ Cache Miss| D2[🔄 Full Dashboard Load 8-12s]
-    
-    D1 --> E[🏠 Dashboard Ready]
-    D2 --> D3[📥 Load Assets + Data]
-    D3 --> D4[💾 Cache for Next Visit]
-    D4 --> E
-    
-    E --> E1[🐱 Nekomo Character + Quotes]
-    E1 --> E2{📊 Today's Status}
-    
-    E2 -->|Not Logged Today| E3[🔒 Quiz Disabled]
-    E2 -->|Logged, Quiz Incomplete| E4[❗ Quiz Active + Alert]
-    E2 -->|Logged + Quiz Complete| E5[✅ Quiz Complete + Checkmark]
-    
-    E3 --> F[📅 Auto-Login Tracking (+10 pts)]
-    F --> F1[💾 Update Firestore + Cache]
-    F1 --> E4
-    
-    E4 --> G[🧠 Mental Health Quiz]
-    G --> G1[📋 DASS-21 Questions]
-    G1 --> G2[📊 Calculate Depression/Anxiety/Stress]
-    G2 --> G3[📈 Show Results (+50 pts)]
-    G3 --> G4[💾 Save Scores + Update Cache]
-    G4 --> E5
-    
-    E --> H[📅 Calendar Button]
-    H --> H1[🗓️ Monthly Calendar View]
-    H1 --> H2[🟡 Yellow Login Only]
-    H2 --> H3[🟠 Orange Login Quiz]
-    H3 --> H4[🟣 Purple Full Completion]
-    
-    E --> I[🎮 Game Button]
-    I --> I1[🧘‍♀️ Breathing Exercise]
-    I1 --> I2[✅ Complete Game (+100 pts)]
-    I2 --> I3[💾 Update Tracker + Cache]
-    I3 --> E
-    
-    E --> J[💬 Chat Button]
-    J --> J1[🗨️ AI Chatbot]
-    J1 --> J2[💬 Conversation Exchange]
-    J2 --> J3[🤖 AI Summary Extraction]
-    J3 --> J4[💾 Save Chat Summary]
-    J4 --> J5[📊 Admin Panel Access]
-    J5 --> E
-    
-    E --> K[🏆 Points Button]
-    K --> K1[⭐ Points Display Modal]
-    K1 --> K2[📊 Today/Monthly/All-Time]
-    K2 --> K3[📈 Achievement Rates]
-    K3 --> E
-    
-    E --> L[📊 Historical Button]
-    L --> L1[📈 7-Day Trend Chart]
-    L1 --> E
+    K --> K1[⭐ Modal Tampilan Poin]
+    K1 --> K2[📊 Hari Ini/Bulanan/Sepanjang Waktu]
 ```
 
 ### **⚡ Alur Pemuatan yang Dioptimalkan untuk Performa**

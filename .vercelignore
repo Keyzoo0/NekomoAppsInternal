@@ -1,0 +1,13 @@
+# Vercel ignore file
+node_modules
+.git
+.vscode
+*.log
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+functions/
+testing/
+*.md
+.gitignore

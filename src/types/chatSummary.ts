@@ -25,7 +25,7 @@ export interface ChatSummaryForFirestore {
   conversations: {
     userMessage: string;
     aiResponse: string;
-    timestamp: Date; // Regular Date object (serverTimestamp() not allowed in arrays)
+    timestamp: any; // Firestore Timestamp
     summary: string;
   }[];
   overallSummary: string;

@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "deploy": "vercel --prod",
+    "deploy:preview": "vercel",
+    "postbuild": "node scripts/copyHtaccess.mjs"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

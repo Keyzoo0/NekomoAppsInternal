@@ -1,0 +1,17 @@
+# Enable the rewrite engine
+RewriteEngine On
+
+# Define the base directory (usually / for the root)
+RewriteBase /
+
+# Handle requests for files that do not exist
+# Check if the requested filename is NOT a regular file
+RewriteCond %{REQUEST_FILENAME} !-f
+# Check if the requested filename is NOT a directory
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# If both conditions are true (file and directory don't exist),
+# rewrite the request to index.html
+# [L] = Last rule to process if this one matches
+# [QSA] = Append the query string (part after ? in URL) to the rewritten URL
+RewriteRule ^.*$ /index.html [L,QSA]
